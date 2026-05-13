@@ -1,0 +1,51 @@
+# Processes 🔄
+
+This page provides an overview of all BPMN processes used in the AstraPrep Flight Preparation System.  
+The processes are arranged in the recommended reading order, starting from the high‑level overview down to the detailed subprocesses.
+
+All models follow BPMN 2.0 standards and are designed to reflect a clear, structured and realistic preparation workflow.
+
+---
+
+## 📘 How to Read the Process Models
+
+To understand the full preparation flow, we recommend exploring the diagrams in this order:
+
+1. **Start with the Main Process – Flight Preparation**  
+   This diagram shows the complete preparation journey at a high level.
+
+2. **Move into the detailed subprocesses**  
+   Each major activity (e.g., Registration, Scheduling, Medical Checks, Training) links to a dedicated BPMN diagram.
+
+3. **Use expandable subprocess elements**  
+   Some tasks contain embedded subprocesses (e.g., “Schedule Specialist Medical”), which can be opened for deeper insights.
+
+---
+
+# 📂 Overview of All Processes
+
+| Process Name | Description | File / Link |
+|--------------|-------------|-------------|
+| **Main Process – Flight Preparation** | High‑level coordination of all preparation steps | *PDF link here* |
+| **AI Agent System** | Automated support system assisting tourists during preparation | *PDF link here* |
+| **Registration** | Initial onboarding and data collection for new customers | *PDF link here* |
+| **Schedule Basic Medical** | Booking the basic medical check-up | *PDF link here* |
+| **Basic Medical** | Execution of the initial medical check | *PDF link here* |
+| **Schedule Specialist Medical** | Booking the specialist check-up/s (if needed) | *PDF link here* |
+| **Specialist Medical** | Detailed medical assessment by a specialist | *PDF link here* |
+| **Schedule Training Appointment** | Booking the training onboarding appointment | *PDF link here* |
+| **Training** | Execution of mandatory training modules | *PDF link here* |
+| **Schedule Final Medical** | Booking the final medical clearance appointment | *PDF link here* |
+| **Final Medical** | Final health approval before launch | *PDF link here* |
+| **Indemnity Agreement** | Legal confirmation and liability agreement | *PDF link here* |
+
+A complete collection of all modeled processes can be found in our Signavio workspace:
+
+**Shared Documents → IBAIT24_G2**
+
+[Open Signavio Process Model](https://academic.signavio.com/p/explorer#/directory/21433f2e60e3439498d9c2f810790b22)
+
+
+---
+
+Thank you for exploring the **SpaceMate Processes** section.
