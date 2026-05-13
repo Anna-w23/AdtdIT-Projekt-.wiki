@@ -12,10 +12,10 @@ Our mission:
 
 | Section | Description |
 |--------|-------------|
-| 🧩 System & Code Documentation | Technical architecture, program logic, and implementation details |
-| 🔄 Process Models (BPMN) | All modeled processes for the Flight Preparation phase |
-| 🎨 UI & User Documentation | Interface mockups and end‑user guides |
-| 🎤 Presentation Materials | Personas, storyline, and final presentation content |
+| [[Processes & Personas]] | BPMN models using Signavio and  personas |
+| [[UI & Documentation]] | UI mockups and end‑user documentation |
+| [[Technical Documentation]] | System architecture, program logic, and technical diagrams |
+| [[Presentation]] | Final presentation |
 
 ---
 
