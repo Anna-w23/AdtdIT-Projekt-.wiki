@@ -34,7 +34,7 @@ Our mission:
 For questions, please reach out to us via email.  
 Our team is always happy to support you.
 
-Contact details can be found in the [README](https://github.com/[Anna-w23/AdtdIT-Projekt-](https://github.com/Anna-w23/AdtdIT-Projekt-?tab=readme-ov-file#readme)?tab=readme-ov-file#readme) of the main repository.
+Contact details can be found in the [README](https://github.com/Anna-w23/AdtdIT-Projekt-?tab=readme-ov-file#readme) of the main repository.
 
 ---
 
