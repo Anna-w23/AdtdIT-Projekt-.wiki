@@ -12,7 +12,8 @@ Our mission:
 
 | Section | Description |
 |--------|-------------|
-| [[Processes & Personas]] | BPMN models using Signavio and  personas |
+| [[Personas]] | Detailed information about key users |
+| [[Processes]] | BPMN models using Signavio |
 | [[UI & Documentation]] | UI mockups and end‑user documentation |
 | [[Technical Documentation]] | System architecture, program logic, and technical diagrams |
 | [[Presentation]] | Final presentation |
