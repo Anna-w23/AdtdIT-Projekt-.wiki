@@ -1,0 +1,19 @@
+# Final Presentation 🎤
+
+This page provides access to the final presentation created as part of the SpaceMate project.  
+
+---
+
+## Presentation
+
+The final presentation offers a comprehensive overview of the SpaceMate project, covering the conceptual foundations, user‑centered design approach, solution development and the evolution of our prototype.  
+It brings together the key elements of our work, from understanding user needs and defining the problem space to developing our solution, demonstrating the product and reflecting on the value and insights gained throughout the project.
+
+You can access the final presentation here:
+
+- **Final Presentation (PDF)**  
+  *(Insert your PDF link here)*
+
+---
+
+Thank you for exploring the **SpaceMate Final Presentation** section.
