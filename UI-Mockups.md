@@ -1,7 +1,7 @@
 # UI-Mockups 🎨
 
 This page provides an overview of the user interface mockups created for the SpaceMate system.  
-The mockups illustrate how different user groups interact with the platform and how key functions are presented from their perspective.
+The mockups illustrate how different user groups (personas) interact with the platform and how key functions are presented from their perspective.
 
 The goal of this section is to give a clear visual understanding of the system’s structure, usability and role-specific workflows.
 
@@ -13,10 +13,10 @@ The following table summarizes the UI perspectives included in the mockup collec
 
 | Perspective | Description |
 |-------------|-------------|
-| [[Process Manager]] | Interface for coordinating appointments, monitoring customer progress and managing communication across all roles. |
-| [[Space Tourist]] | User-friendly view for completing preparation steps, accessing schedules, receiving reminders and tracking readiness status. |
-| [[Flight Doctor]] | Medical dashboard for reviewing health data, documenting examinations and issuing medical clearance decisions. |
-| [[Trainer]] | Interface for managing training sessions, tracking participant progress and updating training completion status. |
+| [[Process Manager]] | specialized Interface for coordinating appointments, monitoring customer progress and managing communication across all personas as Single Point of Contact. |
+| [[Space Tourist]] | User-view for completing preparation steps, proposing appointments and tracking readiness status. |
+| [[Flight Doctor]] | Medical dashboard for reviewing health data, documenting examinations and issuing medical clearance decisions for Take Off. |
+| [[Trainer]] | Interface for tailoring and managing training sessions, tracking participants needs and preparing customers physically and mentally.|
 
 ---
 
