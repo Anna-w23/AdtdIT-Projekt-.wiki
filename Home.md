@@ -38,4 +38,10 @@ Contact details can be found in the [README](https://github.com/Anna-w23/AdtdIT-
 
 ---
 
+> **AI Usage Disclaimer:**  
+> AI tools were used to enhance phrasing and structure.
+> All core content, design decisions and project work were created by the team.
+
+---
+
 Thank you for exploring **SpaceMate** — *Space-ready in t-minus zero.* 🚀
