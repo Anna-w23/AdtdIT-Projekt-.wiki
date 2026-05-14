@@ -30,7 +30,7 @@ To understand the full preparation flow, we recommend exploring the diagrams in 
 | [AI Agent System](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/2_AI%20Agent%20System.pdf) | Automated support system assisting tourists during preparation | 
 | [Registration](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/3_Registration.pdf) | Initial onboarding and data collection for new customers | 
 | [Schedule Basic Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/4_Schedule%20Basic%20Medical.pdf) | Booking the basic medical check-up | 
-| [Basic Medical]() | Execution of the initial medical check | 
+| [Basic Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/5_Basic%20Medical.pdf) | Execution of the initial medical check | 
 | [Schedule Specialist Medical]() | Booking the specialist check-up/s (if needed) | 
 | [Specialist Medical]() | Detailed medical assessment by a specialist |
 | [Schedule Training Appointment]() | Booking the training onboarding appointment | 
