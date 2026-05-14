@@ -42,6 +42,7 @@ The application window is divided into four main areas:
 | Staff & Resource Panel | Bottom | Toggle staff/resource availability overlays |
 
 *(SCREENSHOT: Full application window with all four areas labeled)*
+<img width="1201" height="830" alt="image" src="https://github.com/user-attachments/assets/1560580c-39e4-45e9-ab3e-908f30bae7d7" />
 
 ---
 
