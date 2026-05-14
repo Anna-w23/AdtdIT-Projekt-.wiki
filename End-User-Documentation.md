@@ -20,7 +20,7 @@ The goal of this documentation is to help end users understand:
 
 This guide explains how SpaceMate is accessed and prepared for daily use:
 
-[Open Implementation Guide] ()
+[Open Implementation Guide](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/Implementation%20Guide%20.pdf)
 
 ---
 
