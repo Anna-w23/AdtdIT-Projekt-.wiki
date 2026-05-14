@@ -42,7 +42,7 @@ The application window is divided into four main areas:
 | Staff & Resource Panel | Bottom | Toggle staff/resource availability overlays |
 
 *(SCREENSHOT: Full application window with all four areas labeled)*
-<img width="1201" height="830" alt="image" src="https://github.com/user-attachments/assets/1560580c-39e4-45e9-ab3e-908f30bae7d7" />
+
 
 ---
 
@@ -63,6 +63,7 @@ The simulation runs on a virtual clock. You control time progression:
 - **Auto Mode** (`⏱ Auto`): Continuously advances time at a rate of 1 simulated day per 1 real minute. The button turns green when active. Appointments are conducted and results generated as the timeline passes them.
 
 *(SCREENSHOT: Toolbar showing the time controls — Simulate Day button and Auto toggle)*
+<img width="800" height="551" alt="image" src="https://github.com/user-attachments/assets/6e92f886-cf2b-4c79-b4ce-aebec206bb16" />
 
 ### Navigating Weeks
 
@@ -90,6 +91,8 @@ The left sidebar displays all customers. Each entry shows:
 - **Next step** text below the name — summarizes what needs to happen next
 
 *(SCREENSHOT: Customer list showing various customers with different urgency levels and status badges)*
+<img width="800" height="551" alt="image" src="https://github.com/user-attachments/assets/b65b95d3-9cc2-4008-ba8a-2a431bd1f1e7" />
+
 
 ### Urgency Colors
 
@@ -135,6 +138,8 @@ In the bottom panel, expand the relevant staff category (Physicians, Specialists
 The overlays only appear on time slots where **both** the staff member and the customer are available.
 
 *(SCREENSHOT: Calendar with staff availability overlay visible — green zones showing where appointments can be placed)*
+<img width="800" height="552" alt="image" src="https://github.com/user-attachments/assets/8d9f58ec-f95e-4b90-b5fb-fae27525217d" />
+
 
 ### Step 3: Drag to Schedule
 
@@ -147,6 +152,8 @@ Click and drag on an availability zone to create an appointment:
 The selected staff member's role determines which appointment type is scheduled. Each role maps to exactly one type (e.g. an Eye Specialist always schedules an Eye Specialist consultation, a Space Trainer always schedules Space Training). The appointment appears on the calendar in **orange** (Suggested status).
 
 *(SCREENSHOT: Drag operation in progress — blue preview rectangle visible on the calendar)*
+<img width="800" height="554" alt="image" src="https://github.com/user-attachments/assets/945ed6b1-edc2-4bc3-ac5f-443edb017edd" />
+
 
 ### Step 4: Send the Proposal
 
@@ -156,6 +163,7 @@ Click the orange appointment block to open its detail popover. From here you can
 - Click **Cancel** (red button) to discard the suggestion and try a different time slot.
 
 *(SCREENSHOT: Appointment detail popover with Send and Cancel buttons)*
+<img width="800" height="553" alt="image" src="https://github.com/user-attachments/assets/580dc316-3ee2-4b25-a936-fb73972ff5e4" />
 
 ---
 
@@ -198,6 +206,8 @@ Some appointments require a room or equipment (e.g. VR headset, translation head
 - Appointments scheduled for **future days** with missing resources show an **orange border**
 
 *(SCREENSHOT: Appointment popover showing room dropdown with available options)*
+<img width="800" height="553" alt="image" src="https://github.com/user-attachments/assets/a80f3adb-fa88-48d0-8aa5-f9ed93a742be" />
+
 
 ### Attaching Documents
 
