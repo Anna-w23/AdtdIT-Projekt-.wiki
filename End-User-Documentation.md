@@ -292,7 +292,6 @@ If an appointment result is negative (e.g. specialist consultation not passed, s
 
 With a customer selected, click the **Docs** button (top-right of the status banner) to open the document list.
 
-*(SCREENSHOT: Document list popover showing Reports and Correspondence sections)*
 <img width="800" height="492" alt="image" src="https://github.com/user-attachments/assets/c48d967e-bfdc-493b-b94a-447e2a08977e" />
 
 Documents are organized into two sections:
@@ -376,7 +375,6 @@ Click any staff member to toggle their availability overlay on the calendar. Onl
 
 Click any resource to toggle its availability overlay on the calendar. Only one staff member or resource can be active at a time (selecting one deselects any other).
 
-*(SCREENSHOT: Bottom panel showing expanded Specialists group with one staff member toggled on)*
 <img width="800" height="552" alt="image" src="https://github.com/user-attachments/assets/6e8d1d26-d129-4f0e-89d1-73090b16d895" />
 
 ---
