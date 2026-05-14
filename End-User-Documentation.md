@@ -26,18 +26,6 @@ This guide explains how SpaceMate is accessed and prepared for daily use:
 
 ## User Manual (How to Use SpaceMate)
 
-This guide describes how the Process Manager performs all scheduling tasks, including:
-
-- Creating and managing appointments  
-- Viewing customer progress  
-- Coordinating medical and training steps  
-- Navigating the SpaceMate interface  
-
-[Open User Manual] ()
-
-
-# SpaceMate – Process Manager User Guide
-
 SpaceMate is a desktop application for managing the onboarding process of space tourists. As a Process Manager (PM), you guide each customer through their medical checks, specialist consultations, space training, and final clearance — scheduling appointments, managing documents, and resolving issues along the way.
 
 ---
