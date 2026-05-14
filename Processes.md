@@ -37,7 +37,7 @@ To understand the full preparation flow, we recommend exploring the diagrams in 
 | [Training](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/9_Training.pdf) | Execution of mandatory training modules | 
 | [Schedule Final Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/10_Schedule%20Final%20Medical.pdf) | Booking the final medical clearance appointment |
 | [Final Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/11_Final%20Medical.pdf) | Final health approval before launch | 
-| [Indemnity Agreement]() | Legal confirmation and liability agreement | 
+| [Indemnity Agreement](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/12_Indemnety%20Agreement.pdf) | Legal confirmation and liability agreement | 
 
 A complete collection of all modeled processes can be found in our Signavio workspace:
 
