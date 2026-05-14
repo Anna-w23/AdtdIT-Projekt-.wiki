@@ -192,6 +192,7 @@ Click any appointment block on the calendar to open its detail popover.
 | Cancelled | Gray | Not interactive — hidden by default (see "Show completed") |
 
 *(SCREENSHOT: Appointment popover for a "Sent" appointment showing Send Reminder and PM Cancel buttons)*
+<img width="1201" height="829" alt="image" src="https://github.com/user-attachments/assets/a15f61da-e1ad-4752-b1d5-d10fbe9f0826" />
 
 ### Assigning Resources
 
