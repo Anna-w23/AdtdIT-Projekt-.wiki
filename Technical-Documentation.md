@@ -1,4 +1,4 @@
-# SpaceMate – Technical Documentation ⚙️
+# Technical Documentation ⚙️
 
 Welcome to the SpaceMate Technical Documentation.  
 This section provides an overview of the system’s technical foundations, including architecture, program structure and supporting diagrams.
@@ -8,7 +8,7 @@ This section provides an overview of the system’s technical foundations, inclu
 ## Introduction
 
 SpaceMate is a lightweight and efficient software solution designed to support the complete scheduling workflow of commercial spaceflight preparation.  
-The system enables all involved roles — Process Managers, Flight Doctors, Trainers and Space Tourists — to coordinate and manage every required appointment in a structured, transparent and user‑friendly way.
+The system enables the Process Manager to coordinate and manage every required appointment in a structured, transparent and user‑friendly way.
 
 ---
 
