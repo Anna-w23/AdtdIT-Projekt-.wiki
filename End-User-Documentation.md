@@ -42,6 +42,7 @@ The application window is divided into four main areas:
 | Staff & Resource Panel | Bottom | Toggle staff/resource availability overlays |
 
 *(SCREENSHOT: Full application window with all four areas labeled)*
+<img width="1201" height="830" alt="image" src="https://github.com/user-attachments/assets/4b8cff8f-e382-44a8-81fa-bff28036684b" />
 
 
 ---
@@ -301,6 +302,7 @@ If an appointment result is negative (e.g. specialist consultation not passed, s
 With a customer selected, click the **Docs** button (top-right of the status banner) to open the document list.
 
 *(SCREENSHOT: Document list popover showing Reports and Correspondence sections)*
+<img width="800" height="492" alt="image" src="https://github.com/user-attachments/assets/c48d967e-bfdc-493b-b94a-447e2a08977e" />
 
 Documents are organized into two sections:
 
@@ -326,6 +328,7 @@ Each document shows:
 - **View** button — opens the full document content
 
 *(SCREENSHOT: Document content dialog showing a medical report with metadata)*
+<img width="800" height="551" alt="image" src="https://github.com/user-attachments/assets/ce53c7c0-ceac-42bc-83ad-ca0283cb63bd" />
 
 ---
 
@@ -384,6 +387,7 @@ Click any staff member to toggle their availability overlay on the calendar. Onl
 Click any resource to toggle its availability overlay on the calendar. Only one staff member or resource can be active at a time (selecting one deselects any other).
 
 *(SCREENSHOT: Bottom panel showing expanded Specialists group with one staff member toggled on)*
+<img width="800" height="552" alt="image" src="https://github.com/user-attachments/assets/6e8d1d26-d129-4f0e-89d1-73090b16d895" />
 
 ---
 
