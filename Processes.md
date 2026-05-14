@@ -27,7 +27,7 @@ To understand the full preparation flow, we recommend exploring the diagrams in 
 | Process Name | Description | 
 |--------------|-------------|
 | [Main Process – Flight Preparation](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/1_Main%20Process_%20Flight%20Preparation.pdf) | High‑level coordination of all preparation steps |
-| **AI Agent System** | Automated support system assisting tourists during preparation | 
+| [AI Agent System](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/2_AI%20Agent%20System.pdf) | Automated support system assisting tourists during preparation | 
 | **Registration** | Initial onboarding and data collection for new customers | 
 | **Schedule Basic Medical** | Booking the basic medical check-up | 
 | **Basic Medical** | Execution of the initial medical check | 
