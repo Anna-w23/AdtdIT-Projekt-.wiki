@@ -28,16 +28,16 @@ To understand the full preparation flow, we recommend exploring the diagrams in 
 |--------------|-------------|
 | [Main Process – Flight Preparation](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/1_Main%20Process_%20Flight%20Preparation.pdf) | High‑level coordination of all preparation steps |
 | [AI Agent System](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/2_AI%20Agent%20System.pdf) | Automated support system assisting tourists during preparation | 
-| **Registration** | Initial onboarding and data collection for new customers | 
-| **Schedule Basic Medical** | Booking the basic medical check-up | 
-| **Basic Medical** | Execution of the initial medical check | 
-| **Schedule Specialist Medical** | Booking the specialist check-up/s (if needed) | 
-| **Specialist Medical** | Detailed medical assessment by a specialist |
-| **Schedule Training Appointment** | Booking the training onboarding appointment | 
-| **Training** | Execution of mandatory training modules | 
-| **Schedule Final Medical** | Booking the final medical clearance appointment |
-| **Final Medical** | Final health approval before launch | 
-| **Indemnity Agreement** | Legal confirmation and liability agreement | 
+| [Registration](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/3_Registration.pdf) | Initial onboarding and data collection for new customers | 
+| [Schedule Basic Medical** | Booking the basic medical check-up | 
+| [Basic Medical** | Execution of the initial medical check | 
+| [Schedule Specialist Medical** | Booking the specialist check-up/s (if needed) | 
+| [Specialist Medical** | Detailed medical assessment by a specialist |
+| [Schedule Training Appointment** | Booking the training onboarding appointment | 
+| [Training]() | Execution of mandatory training modules | 
+| [Schedule Final Medical]() | Booking the final medical clearance appointment |
+| [Final Medical]() | Final health approval before launch | 
+| [Indemnity Agreement]() | Legal confirmation and liability agreement | 
 
 A complete collection of all modeled processes can be found in our Signavio workspace:
 
