@@ -18,6 +18,9 @@ The following table summarizes the UI perspectives included in the mockup collec
 | [Flight Doctor](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/Flight%20Doctor%20-%20UI%20Sheet.pdf) | Medical dashboard for reviewing health data, documenting examinations and issuing medical clearance decisions for Take Off. |
 | [Trainer](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/Trainer%20-%20UI%20Sheet.pdf) | Interface for tailoring and managing training sessions, tracking participants needs and preparing customers physically and mentally.|
 
+
+> **Disclaimer:** 
+> These mockups illustrate the full vision of SpaceMate. While not every feature could be implemented within the project timeframe, the designs reflect the intended user experience.
 ---
 
 Thank you for exploring the **SpaceMate UI-Mockups** section.
