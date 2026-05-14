@@ -1,10 +1,10 @@
 # Welcome to the SpaceMate Wiki 🧑‍🚀
 
-SpaceMate is our innovative software solution designed to streamline the entire flight‑preparation process for commercial space tourism.  
+SpaceMate is our innovative software solution designed to streamline the entire flight preparation process for commercial space tourism.  
 This wiki serves as the central hub for all technical, process‑related, and design documentation created by our team.
 
 Our mission:  
-**Deliver a safe, efficient and transparent preparation experience for every space tourist — powered by smart coordination between medical checks, training, scheduling and communication.**
+**Deliver a safe, efficient and transparent preparation experience for every space tourist - powered by smart coordination between medical checks, training, scheduling and communication.**
 
 ---
 
