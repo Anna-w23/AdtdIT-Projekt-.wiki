@@ -1,6 +1,6 @@
 # Processes 🔄
 
-This page provides an overview of all BPMN processes used in the AstraPrep Flight Preparation System.  
+This page provides an overview of all BPMN processes used in the SpaceMate Flight Preparation System.  
 The processes are arranged in the recommended reading order, starting from the high‑level overview down to the detailed subprocesses.
 
 All models follow BPMN 2.0 standards and are designed to reflect a clear, structured and realistic preparation workflow.
