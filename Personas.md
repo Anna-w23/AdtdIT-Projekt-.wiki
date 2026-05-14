@@ -22,3 +22,11 @@ The following personas represent fictional but realistic representatives of our 
 ## 🏋️‍♂️ Trainer  
 <img width="1920" alt="Trainer" src="https://github.com/user-attachments/assets/08355ec1-6e4b-4737-9a36-8a013f30717d" />
 
+> **Disclaimer:**  
+> The character images used for the personas were generated with **Microsoft Copilot** and are intended solely for illustrative purposes.
+
+---
+
+Thank you for exploring the **SpaceMate Personas** section.
+
+
