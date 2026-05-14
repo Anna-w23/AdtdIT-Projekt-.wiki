@@ -25,7 +25,7 @@ Our mission:
 This wiki is your central entry point into the SpaceMate project.
 
 - Each topic has its own dedicated page for clarity and structure.  
-- Technical files are located in the /Documents folder
+- Technical files are located in the [Documents](https://github.com/Anna-w23/AdtdIT-Projekt-/tree/main/Documents) folder
 
 ---
 
