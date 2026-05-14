@@ -258,8 +258,6 @@ If passed: Customer is set to **Ready** for flight.
 
 The customer shows the "Ready" badge and moves to the blue-highlighted section of the customer list. No further action required.
 
-*(SCREENSHOT: Customer list showing an approved customer with the Ready badge)*
-
 ### Alternative Paths
 
 > **Note on simulation:** In the current mock environment, customer decisions (accept, refuse timeslot, refuse appointment type) are randomly generated when a proposal is sent. The system logic handles all outcomes identically regardless of whether the customer is simulated or real.
