@@ -116,6 +116,7 @@ Click a customer to select them. This:
 Click the same customer again to deselect.
 
 *(SCREENSHOT: Selected customer with status banner showing name, stage, and action guidance)*
+<img width="1201" height="830" alt="image" src="https://github.com/user-attachments/assets/5b11707c-793a-470a-b24d-1b9c8b13b2f1" />
 
 ---
 
