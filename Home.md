@@ -22,11 +22,10 @@ Our mission:
 ---
 
 ## 🛠 How to Use This Wiki
+This wiki is your central entry point into the SpaceMate project.
 
 - Each topic has its own dedicated page for clarity and structure.  
-- Technical files (architecture diagrams, mockups, PDFs) are stored in the `/docs` folder of the repository.  
-- BPMN models are available as PNG/PDF exports for easy viewing.  
-- The wiki is continuously updated as the project evolves.
+- Technical files are located in the /Documents folder
 
 ---
 
@@ -39,5 +38,4 @@ Contact details can be found in the [README](https://github.com/Anna-w23/AdtdIT-
 
 ---
 
-Thank you for exploring **SpaceMate** —  
-*your gateway to a smarter, safer and more seamless journey into space.* 🚀
+Thank you for exploring **SpaceMate** — *Space-ready in t-minus zero.* 🚀
