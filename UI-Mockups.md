@@ -13,7 +13,7 @@ The following table summarizes the UI perspectives included in the mockup collec
 
 | Perspective | Description |
 |-------------|-------------|
-| [Process Manager] | A specialized Interface for coordinating appointments, monitoring customer progress and managing communication across all personas as Single Point of Contact. |
+| [Process Manager] (https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/Process%20Manager%20-%20UI%20Sheet.pdf) | A specialized Interface for coordinating appointments, monitoring customer progress and managing communication across all personas as Single Point of Contact. |
 | [Space Tourist] | User-view for completing preparation steps, proposing appointments and tracking readiness status. |
 | [Flight Doctor](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/Flight%20Doctor%20-%20UI%20Sheet.pdf) | Medical dashboard for reviewing health data, documenting examinations and issuing medical clearance decisions for Take Off. |
 | [Trainer] | Interface for tailoring and managing training sessions, tracking participants needs and preparing customers physically and mentally.|
