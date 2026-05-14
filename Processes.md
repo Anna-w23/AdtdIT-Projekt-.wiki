@@ -32,7 +32,7 @@ To understand the full preparation flow, we recommend exploring the diagrams in 
 | [Schedule Basic Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/4_Schedule%20Basic%20Medical.pdf) | Booking the basic medical check-up | 
 | [Basic Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/5_Basic%20Medical.pdf) | Execution of the initial medical check | 
 | [Schedule Specialist Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/6_Schedule%20Specialist%20Medical.pdf) | Booking the specialist check-up/s (if needed) | 
-| [Specialist Medical]() | Detailed medical assessment by a specialist |
+| [Specialist Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/7_Specialist%20Medical.pdf) | Detailed medical assessment by a specialist |
 | [Schedule Training Appointment]() | Booking the training onboarding appointment | 
 | [Training]() | Execution of mandatory training modules | 
 | [Schedule Final Medical]() | Booking the final medical clearance appointment |
