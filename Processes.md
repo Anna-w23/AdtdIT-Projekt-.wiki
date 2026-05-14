@@ -35,7 +35,7 @@ To understand the full preparation flow, we recommend exploring the diagrams in 
 | [Specialist Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/7_Specialist%20Medical.pdf) | Detailed medical assessment by a specialist |
 | [Schedule Training Appointment](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/8_Schedule%20Training%20Appointment.pdf) | Booking the training onboarding appointment | 
 | [Training](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/9_Training.pdf) | Execution of mandatory training modules | 
-| [Schedule Final Medical]() | Booking the final medical clearance appointment |
+| [Schedule Final Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/10_Schedule%20Final%20Medical.pdf) | Booking the final medical clearance appointment |
 | [Final Medical]() | Final health approval before launch | 
 | [Indemnity Agreement]() | Legal confirmation and liability agreement | 
 
