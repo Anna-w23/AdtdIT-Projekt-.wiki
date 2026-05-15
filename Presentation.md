@@ -13,6 +13,10 @@ You can access the final presentation here:
 
 [Final Presentation (PDF)](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/SpaceMate_Presentation.pdf)  
 
+
+>Disclaimer:
+>The design of this presentation is based on a template from **Slidesgo**. 
+
 ---
 
 Thank you for exploring the **SpaceMate Final Presentation** section.
