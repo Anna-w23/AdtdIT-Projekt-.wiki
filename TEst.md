@@ -397,7 +397,7 @@ classDiagram
             +void addEventListener(OnboardingEventListener)
             +Customer registerCustomer(...)
             +Appointment scheduleAppointmentByDrag(...)
-            +void simulateResult(UUID, UUID)
+            +void processAppointmentOutcome(UUID, UUID)
             +void collectPendingResponses()
         }
         class OnboardingEventListener {
@@ -1012,7 +1012,7 @@ sequenceDiagram
     Orc-->>UI: fire(APPOINTMENT_CONFIRMED, customer)
 
     Note over UI,Sim: 4. Simulate appointment result
-    UI->>Orc: simulateResult(customerId, appointmentId)
+    UI->>Orc: processAppointmentOutcome(customerId, appointmentId)
     Orc->>Res: hasRequiredResources(appointmentId, appointment)
     Res-->>Orc: true
     Orc->>Sim: simulate(customerId, appointment)
@@ -1041,43 +1041,53 @@ sequenceDiagram
     Note over PM,Indem: Registration Phase
     PM->>Orc: registerCustomer(firstName, lastName, email, language)
     Orc->>Reg: registerCustomer(...)
+    Reg-->>Orc: Customer
     Orc->>Reg: sendQuestionnaire(customerId)
     Reg->>Comm: sendQuestionnaire(customerId)
+    Comm-->>Reg: CustomerResponse
 
     Note over PM,Indem: Initial Medical
     PM->>Orc: scheduleAppointmentByDrag(..., INITIAL_MEDICAL)
+    Orc-->>PM: Appointment
     PM->>Orc: sendProposalToCustomer(...)
-    PM->>Orc: simulateResult(...)
+    PM->>Orc: processAppointmentOutcome(...)
     Orc->>Med: recordInitialMedicalResult(...)
+    Med-->>Orc: MedicalReport
 
     alt Specialists required
         Note over PM,Indem: Specialist Consultations (1..5)
         loop For each failed SpecialistArea
             PM->>Orc: scheduleAppointmentByDrag(..., specialistType)
+            Orc-->>PM: Appointment
             PM->>Orc: sendProposalToCustomer(...)
-            PM->>Orc: simulateResult(...)
+            PM->>Orc: processAppointmentOutcome(...)
             Orc->>Train: completeSpecialistConsultation(...)
         end
     end
 
     Note over PM,Indem: Space Training
     PM->>Orc: scheduleAppointmentByDrag(..., SPACE_TRAINING)
+    Orc-->>PM: Appointment
     PM->>Orc: sendProposalToCustomer(...)
-    PM->>Orc: simulateResult(...)
+    PM->>Orc: processAppointmentOutcome(...)
     Orc->>Train: completeSpaceTraining(...)
 
     Note over PM,Indem: Final Medical
     PM->>Orc: scheduleAppointmentByDrag(..., FINAL_MEDICAL)
+    Orc-->>PM: Appointment
     PM->>Orc: sendProposalToCustomer(...)
-    PM->>Orc: simulateResult(...)
+    PM->>Orc: processAppointmentOutcome(...)
     Orc->>Med: recordFinalMedicalResult(...)
+    Med-->>Orc: MedicalReport
 
     alt Appointment failed at any point
         Note over PM,Indem: Indemnity Path
         PM->>Orc: offerIndemnityAgreement(customerId)
         Orc->>Indem: sendIndemnityAgreement(customerId)
+        Indem-->>Orc: agreementId
         PM->>Orc: processIndemnityResponse(...)
         Orc->>Indem: processIndemnityResponse(customerId, agreementId)
+        Indem-->>Orc: CustomerResponse
     end
 ```
 
