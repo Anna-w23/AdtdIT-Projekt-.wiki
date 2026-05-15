@@ -11,8 +11,7 @@ It brings together the key elements of our work, from understanding user needs a
 
 You can access the final presentation here:
 
-- **Final Presentation (PDF)**  
-  *(Insert your PDF link here)*
+[Final Presentation (PDF)](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/SpaceMate_Presentation.pdf)  
 
 ---
 
