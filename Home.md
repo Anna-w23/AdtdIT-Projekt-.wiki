@@ -44,4 +44,4 @@ Contact details can be found in the [README](https://github.com/Anna-w23/AdtdIT-
 
 ---
 
-Thank you for exploring **SpaceMate** — *Space-ready in t-minus zero.* 🚀
+Thank you for exploring **SpaceMate** — *Space-ready in t-minus zero* 🚀
