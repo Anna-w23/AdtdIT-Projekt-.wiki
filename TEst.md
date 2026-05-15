@@ -716,6 +716,36 @@ classDiagram
         REPORT
     }
 
+    class ResponseOutcome {
+        <<enumeration>>
+        ACCEPTED
+        REFUSED_TIMESLOT
+        REFUSED_STEP
+        REFUSED
+    }
+
+    class CustomerResponse {
+        <<record>>
+        +ResponseOutcome outcome
+        +String message
+    }
+
+    class ResourceAvailability {
+        -UUID id
+        -Resource resource
+        -LocalDateTime start
+        -LocalDateTime end
+        +boolean contains(start, end)
+    }
+
+    class StaffAvailability {
+        -UUID id
+        -Staff staff
+        -LocalDateTime start
+        -LocalDateTime end
+        +boolean contains(start, end)
+    }
+
     AbstractStaff ..|> Staff
     Doctor --|> AbstractStaff
     Specialist --|> AbstractStaff
@@ -737,9 +767,15 @@ classDiagram
     MedicalReport --> SpecialistArea
     IndemnityAgreement --> Customer
     ResourceAssignment --> Resource
+    DocumentAttachment --> Appointment
+    DocumentAttachment --> Document
     Document --> DocumentType
     Document --> DocumentCategory
     Document --> DocumentDirection
+    AbstractResource --> ResourceCategory
+    CustomerResponse --> ResponseOutcome
+    ResourceAvailability --> Resource
+    StaffAvailability --> Staff
     Staff --> StaffRole
     SpecialistArea --> AppointmentType : maps to
 ```
