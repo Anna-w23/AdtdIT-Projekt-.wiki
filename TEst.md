@@ -756,23 +756,25 @@ classDiagram
 classDiagram
     direction TB
 
+    %% --- Communication interfaces (ISP hierarchy) ---
+
     class QuestionnaireCommunicationService {
         <<interface>>
-        +CustomerResponse sendQuestionnaire(UUID)
+        +sendQuestionnaire(customerId)
     }
 
     class AppointmentCommunicationService {
         <<interface>>
-        +void sendAppointmentProposal(UUID, UUID)
-        +CustomerResponse collectAppointmentResponse(UUID, UUID)
-        +boolean hasPendingResponse(UUID)
-        +void sendAppointmentReminder(UUID, UUID)
+        +sendAppointmentProposal(customerId, appointmentId)
+        +collectAppointmentResponse(customerId, appointmentId)
+        +hasPendingResponse(appointmentId)
+        +sendAppointmentReminder(customerId, appointmentId)
     }
 
     class IndemnityCommunicationService {
         <<interface>>
-        +CustomerResponse sendIndemnityAgreement(UUID)
-        +CustomerResponse collectIndemnityResponse(UUID)
+        +sendIndemnityAgreement(customerId)
+        +collectIndemnityResponse(customerId)
     }
 
     class CustomerCommunicationService {
@@ -785,191 +787,105 @@ classDiagram
     CustomerCommunicationService --|> IndemnityCommunicationService
     MockCustomerCommunicationService ..|> CustomerCommunicationService
 
+    %% --- Other external service interfaces ---
+
     class DocumentAnalysisService {
         <<interface>>
-        +AnalysisResult analyseQuestionnaire(UUID, Document)
+        +analyseQuestionnaire(customerId, document)
     }
     class MockDocumentAnalysisService
+    MockDocumentAnalysisService ..|> DocumentAnalysisService
 
     class AppointmentReportService {
         <<interface>>
-        +Document createInitialMedicalReport(UUID, MedicalReport)
-        +Document createSpecialistReport(UUID, UUID, AppointmentType, boolean)
-        +Document createTrainingReport(UUID, UUID, boolean)
-        +Document createFinalMedicalReport(UUID, MedicalReport)
+        +createInitialMedicalReport(...)
+        +createSpecialistReport(...)
+        +createTrainingReport(...)
+        +createFinalMedicalReport(...)
     }
     class MockAppointmentReportService
+    MockAppointmentReportService ..|> AppointmentReportService
 
     class AppointmentSimulator {
         <<interface>>
-        +SimulationResult simulate(UUID, Appointment)
+        +simulate(customerId, appointment)
     }
     class AppointmentSimulationService
+    AppointmentSimulationService ..|> AppointmentSimulator
+
+    %% --- Strategy interfaces ---
 
     class AppointmentTypeStaffResolver {
         <<interface>>
-        +List~Staff~ findQualifiedStaff(AppointmentType)
-        +List~Staff~ findAllQualified(AppointmentType)
+        +findQualifiedStaff(type)
     }
     class DefaultAppointmentTypeStaffResolver
+    DefaultAppointmentTypeStaffResolver ..|> AppointmentTypeStaffResolver
 
     class ResourceRequirementResolver {
         <<interface>>
-        +List~ResourceRequirement~ getRequirements(AppointmentType)
-        +List~ResourceRequirement~ getRequirements(Appointment)
+        +getRequirements(type)
     }
     class DefaultResourceRequirementResolver
+    DefaultResourceRequirementResolver ..|> ResourceRequirementResolver
 
     class StaffRoomResolver {
         <<interface>>
-        +Optional~UUID~ getDefaultRoom(UUID staffId)
+        +getDefaultRoom(staffId)
     }
     class DefaultStaffRoomResolver
+    DefaultStaffRoomResolver ..|> StaffRoomResolver
+
+    %% --- Business services ---
 
     class RegistrationService {
-        +Customer registerCustomer(String, String, String, String)
-        +void sendQuestionnaire(UUID)
-        +List~Customer~ getAllCustomers()
+        +registerCustomer(...)
+        +sendQuestionnaire(customerId)
     }
 
     class SchedulingService {
-        +List~TimeSlot~ findAvailableSlots(AppointmentType)
-        +Appointment scheduleAppointment(UUID, UUID, UUID, AppointmentType)
-        +Appointment scheduleByDrag(UUID, UUID, LocalDateTime, LocalDateTime, AppointmentType)
-        +void confirmAppointment(UUID)
-        +void markSent(UUID)
-        +void cancelAppointment(UUID)
-        +List~Appointment~ getAppointmentsForCustomer(UUID)
+        +scheduleByDrag(...)
+        +confirmAppointment(appointmentId)
+        +markSent(appointmentId)
+        +cancelAppointment(appointmentId)
     }
 
     class MedicalService {
-        +MedicalReport recordInitialMedicalResult(UUID, UUID, Map, boolean, String)
-        +MedicalReport recordFinalMedicalResult(UUID, UUID, boolean, String)
+        +recordInitialMedicalResult(...)
+        +recordFinalMedicalResult(...)
     }
 
     class TrainingService {
-        +void completeSpaceTraining(UUID, UUID)
-        +void completeSpecialistConsultation(UUID, UUID)
+        +completeSpaceTraining(...)
+        +completeSpecialistConsultation(...)
     }
 
     class IndemnityService {
-        +UUID sendIndemnityAgreement(UUID)
-        +CustomerResponse processIndemnityResponse(UUID, UUID)
+        +sendIndemnityAgreement(customerId)
+        +processIndemnityResponse(customerId, agreementId)
     }
 
     class ResourceAssignmentService {
-        +void autoAssignResources(Appointment)
-        +void assignResource(UUID, UUID, LocalDateTime, LocalDateTime)
-        +void removeAssignment(UUID, UUID)
-        +List~ResourceAssignment~ getAssignments(UUID)
-        +List~Resource~ getAvailableResources(ResourceCategory, String, LocalDateTime, LocalDateTime)
-        +boolean hasRequiredResources(UUID, AppointmentType)
+        +autoAssignResources(appointment)
+        +assignResource(...)
+        +hasRequiredResources(appointmentId, type)
     }
 
     class RefusalHandler {
-        +RefusalResult refuseTimeslot(UUID, UUID)
-        +RefusalResult refuseAppointmentType(UUID, UUID)
-        +OnboardingStage rollbackStage(OnboardingStage)$
+        +refuseTimeslot(customerId, appointmentId)
+        +refuseAppointmentType(customerId, appointmentId)
     }
 
-    MockDocumentAnalysisService ..|> DocumentAnalysisService
-    MockAppointmentReportService ..|> AppointmentReportService
-    AppointmentSimulationService ..|> AppointmentSimulator
-    DefaultAppointmentTypeStaffResolver ..|> AppointmentTypeStaffResolver
-    DefaultResourceRequirementResolver ..|> ResourceRequirementResolver
-    DefaultStaffRoomResolver ..|> StaffRoomResolver
+    %% --- Dependencies (who uses what) ---
 
-    RegistrationService --> QuestionnaireCommunicationService
-    RegistrationService --> DocumentAnalysisService
-    SchedulingService --> AppointmentTypeStaffResolver
-    ResourceAssignmentService --> ResourceRequirementResolver
-    ResourceAssignmentService --> StaffRoomResolver
-    IndemnityService --> IndemnityCommunicationService
-```
-
-The repository layer is shown separately for readability. Each interface defines the persistence contract; InMemory implementations provide HashMap-based storage.
-
-```mermaid
-classDiagram
-    direction LR
-
-    class CustomerRepository {
-        <<interface>>
-        +void save(Customer)
-        +Optional~Customer~ findById(UUID)
-        +List~Customer~ findAll()
-    }
-    class InMemoryCustomerRepository
-
-    class AppointmentRepository {
-        <<interface>>
-        +void save(Appointment)
-        +Optional~Appointment~ findById(UUID)
-        +List~Appointment~ findByCustomerId(UUID)
-        +List~Appointment~ findByStatus(AppointmentStatus)
-        +List~Appointment~ findByDateAndStatus(LocalDate, AppointmentStatus)
-    }
-    class InMemoryAppointmentRepository
-
-    class StaffRepository {
-        <<interface>>
-        +void save(Staff)
-        +Optional~Staff~ findById(UUID)
-        +List~Staff~ findAll()
-        +List~Staff~ findByRole(StaffRole)
-    }
-    class InMemoryStaffRepository
-
-    class TimeSlotRepository {
-        <<interface>>
-        +void save(TimeSlot)
-        +Optional~TimeSlot~ findById(UUID)
-        +List~TimeSlot~ findAvailableByStaffId(UUID)
-        +void markBooked(UUID)
-        +void markFree(UUID)
-    }
-    class InMemoryTimeSlotRepository
-
-    class MedicalReportRepository {
-        <<interface>>
-        +void save(MedicalReport)
-        +List~MedicalReport~ findByCustomerId(UUID)
-        +Optional~MedicalReport~ findLatestByCustomerId(UUID)
-    }
-    class InMemoryMedicalReportRepository
-
-    class DocumentRepository {
-        <<interface>>
-        +void save(Document)
-        +List~Document~ findByCustomerId(UUID)
-        +List~Document~ findByCustomerIdAndCategory(UUID, DocumentCategory)
-    }
-    class InMemoryDocumentRepository
-
-    class ResourceRepository {
-        <<interface>>
-        +Optional~Resource~ findById(UUID)
-        +List~Resource~ findByCategory(ResourceCategory)
-        +List~Resource~ findByCategoryAndTag(ResourceCategory, String)
-    }
-    class InMemoryResourceRepository
-
-    class IndemnityAgreementRepository {
-        <<interface>>
-        +void save(IndemnityAgreement)
-        +Optional~IndemnityAgreement~ findById(UUID)
-        +Optional~IndemnityAgreement~ findByCustomerId(UUID)
-    }
-    class InMemoryIndemnityAgreementRepository
-
-    InMemoryCustomerRepository ..|> CustomerRepository
-    InMemoryAppointmentRepository ..|> AppointmentRepository
-    InMemoryStaffRepository ..|> StaffRepository
-    InMemoryTimeSlotRepository ..|> TimeSlotRepository
-    InMemoryMedicalReportRepository ..|> MedicalReportRepository
-    InMemoryDocumentRepository ..|> DocumentRepository
-    InMemoryResourceRepository ..|> ResourceRepository
-    InMemoryIndemnityAgreementRepository ..|> IndemnityAgreementRepository
+    RegistrationService --> QuestionnaireCommunicationService : sends questionnaire via
+    RegistrationService --> DocumentAnalysisService : analyses questionnaire via
+    SchedulingService --> AppointmentTypeStaffResolver : finds qualified staff via
+    ResourceAssignmentService --> ResourceRequirementResolver : determines requirements via
+    ResourceAssignmentService --> StaffRoomResolver : looks up default room via
+    IndemnityService --> IndemnityCommunicationService : sends agreement via
+    AppointmentSimulationService --> MedicalService : records results via
+    AppointmentSimulationService --> TrainingService : records results via
 ```
 
 ---
