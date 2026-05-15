@@ -26,7 +26,7 @@
 
 ## Architecture Overview
 
-The application follows a strict layered architecture with unidirectional dependencies (top → bottom). No lower layer references a higher one. The [System Interactions](#system-interactions) section visualises this with a full component diagram.
+We structured the application as a strict layered architecture where dependencies only point downward. No lower layer ever references a higher one, which keeps the layers independently testable and replaceable.
 
 **Dependency hierarchy:**
 
@@ -40,9 +40,9 @@ The application follows a strict layered architecture with unidirectional depend
 
 **Key architectural decisions:**
 
-- **Composition Root**: `SpaceMateApp` is the only class that calls `new` for services. All dependencies are wired here and injected via constructors. This makes the dependency graph explicit and testable.
-- **Interface-based boundaries**: All external concerns (customer communication, document analysis, appointment simulation, appointment reporting) are behind interfaces. The `mock/` sub-package provides simulated implementations. Swapping to real implementations (e.g., email service, AI analysis API) requires no changes to business logic.
-- **Process Manager pattern**: The `OnboardingOrchestrator` acts as a Process Manager — it coordinates the multi-step onboarding workflow without embedding the logic of any single step. Each step is delegated to a dedicated service.
+- **Composition Root**: All `new` calls for services live exclusively in `SpaceMateApp`. Everything else receives its dependencies through constructors. We chose this approach because it makes the entire dependency graph visible in one place and simplifies testing.
+- **Interface-based boundaries**: Customer communication, document analysis, appointment simulation, and reporting are all behind interfaces. The `mock/` sub-package provides simulated implementations for the prototype. If we ever needed real integrations (email, AI API), only the mock classes would change — no business logic touched.
+- **Process Manager pattern**: The `OnboardingOrchestrator` coordinates the multi-step onboarding workflow without containing the logic of any single step. It delegates each concern to a dedicated service, keeping responsibilities clearly separated.
 
 ---
 
@@ -50,11 +50,11 @@ The application follows a strict layered architecture with unidirectional depend
 
 | Pattern | Where | Purpose |
 |---------|-------|---------|
-| **Observer** | `OnboardingOrchestrator` → `OnboardingEventListener` | Decouples business logic from UI updates. The orchestrator fires events; `MainController` listens and refreshes the view. |
-| **Strategy** | `AppointmentTypeStaffResolver` interface | Maps appointment types to qualified staff. The algorithm can be swapped without modifying the scheduling service. |
-| **Repository** | All `*Repository` interfaces | Abstracts storage. `InMemory*` implementations can be replaced with JDBC without touching any service. |
-| **Factory** | `*Factory` interfaces + `Default*Factory` classes | Encapsulates object creation. Only the composition root instantiates factories. |
-| **Inheritance (Layer Supertype)** | `AbstractStaff`, `AbstractResource` | Shared base state for polymorphic hierarchies (Staff → Doctor/Specialist/Trainer, Resource → Room/Equipment). Subclasses inherit common fields; services program against the interface. |
+| **Observer** | `OnboardingOrchestrator` → `OnboardingEventListener` | Decouples business logic from UI. The orchestrator fires events; `MainController` listens and refreshes the view — neither knows about the other's internals. |
+| **Strategy** | `AppointmentTypeStaffResolver` interface | Encapsulates how appointment types map to qualified staff. The resolution algorithm can be swapped without touching `SchedulingService`. |
+| **Repository** | All `*Repository` interfaces | Abstracts storage behind interfaces. The current `InMemory*` implementations could be replaced with JDBC without modifying any service class. |
+| **Factory** | `*Factory` interfaces + `Default*Factory` classes | Centralises object creation so that domain objects are constructed consistently. Only the composition root instantiates factories. |
+| **Inheritance (Layer Supertype)** | `AbstractStaff`, `AbstractResource` | Provides shared base state for the Staff and Resource hierarchies. Subclasses (`Doctor`, `Specialist`, `Trainer` / `Room`, `Equipment`) inherit common fields while services program against the interface. |
 
 ---
 
@@ -62,9 +62,9 @@ The application follows a strict layered architecture with unidirectional depend
 
 | Package | Responsibility |
 |---------|----------------|
-| `app` | Entry point (`Main`, `SpaceMateApp`) and simulation infrastructure (`SimulatedClock`, `SimulationConfig`). All dependency wiring. |
-| `model` | Pure domain objects and enums. No business logic — only data holders and enum-driven metadata (e.g., `AppointmentType` carries duration, required role, stage transitions). |
-| `repository` | Storage interfaces. Sub-package `inmemory/` contains `HashMap`-based implementations. |
+| `app` | Entry point (`Main`, `SpaceMateApp`) and simulation infrastructure (`SimulatedClock`, `SimulationConfig`). All dependency wiring happens here. |
+| `model` | Pure domain objects and enums. No business logic — only data holders and enum-driven metadata (e.g., `AppointmentType` carries the required role, stage transitions, and resource profile). |
+| `repository` | Storage interfaces. Sub-package `inmemory/` contains the `HashMap`-based implementations. |
 | `factory` | Factory interfaces and their default implementations for creating domain objects. |
 | `service` | One service per business concern. Sub-package `mock/` contains simulated external services (customer communication, document analysis, appointment reports). |
 | `orchestration` | `OnboardingOrchestrator` coordinates services and fires `OnboardingEvent`s to registered listeners. |
@@ -74,7 +74,7 @@ The application follows a strict layered architecture with unidirectional depend
 
 ## System Interactions
 
-The layers communicate through a well-defined, unidirectional call chain. The UI never bypasses the orchestrator to call a service directly. The following component diagram shows the layer boundaries and their dependencies:
+All communication between layers follows a unidirectional call chain. The UI always goes through the orchestrator — it never calls a service directly. The following component diagram visualises this:
 
 ```mermaid
 graph TD
@@ -138,69 +138,69 @@ graph TD
     RI --> IM
 ```
 
-**Data flow for a typical user action (e.g., scheduling an appointment by drag-and-drop):**
+**Data flow example — scheduling an appointment via drag-and-drop:**
 
-1. `WeekCalendarView` detects drop → calls `DragScheduleHandler` callback on `MainController`
+1. `WeekCalendarView` detects the drop → calls the `DragScheduleHandler` callback on `MainController`
 2. `MainController` calls `OnboardingOrchestrator.scheduleAppointmentByDrag(customerId, staffId, start, end, type)`
-3. `OnboardingOrchestrator` delegates to `SchedulingService.scheduleByDrag()` → finds matching time slot, creates appointment
-4. `OnboardingOrchestrator` fires `OnboardingEvent(APPOINTMENT_SUGGESTED, customer)`
-5. `MainController.onEvent()` receives the event → refreshes calendar and customer list
+3. The orchestrator delegates to `SchedulingService.scheduleByDrag()` which finds the matching time slot and creates the appointment
+4. The orchestrator fires `OnboardingEvent(APPOINTMENT_SUGGESTED, customer)`
+5. `MainController.onEvent()` picks up the event and refreshes the calendar and customer list
 
-Resources are auto-assigned later when the customer **confirms** the appointment (not at scheduling time).
+Resources are auto-assigned later, only when the customer **confirms** the appointment — not at scheduling time.
 
-**Event types** drive all UI refresh decisions — the UI never polls for changes.
+The UI never polls for changes. All updates are driven by event types.
 
 ---
 
 ## Frontend Structure
 
-The UI is built entirely in code (no FXML). All classes reside in the `ui` package.
+We built the entire UI in code (no FXML) to keep layout logic close to the event handling. All classes live in the `ui` package.
 
 | Class | Role |
 |-------|------|
-| `MainController` | Root layout coordinator. Implements `OnboardingEventListener` — receives all business events and routes them to the appropriate UI update. Builds the left sidebar (customer list, filters, action buttons) and right content area (calendar). |
-| `WeekCalendarView` | Custom `BorderPane` rendering a weekly staff calendar with half-hour granularity. Supports drag-and-drop scheduling via a `DragScheduleHandler` callback interface. Shows appointment blocks colour-coded by status. |
-| `AppointmentDetailPopover` | Popup overlay shown when clicking an appointment block. Displays appointment metadata, assigned resources (with inline reassignment dropdowns), attached documents, and action buttons (Send, Cancel, Remind). |
-| `DocumentListPopover` | Popup showing all documents for a customer, grouped by category. Allows viewing document content. |
-| `DocumentContentDialog` | Modal dialog displaying the full text content of a selected document. |
-| `MedicalResultDialog` | Modal dialog for entering medical examination results (specialist area pass/fail, flight eligibility, remarks). |
-| `ScheduleAppointmentDialog` | Modal dialog for manually scheduling an appointment (type selection, staff assignment, time slot picking). |
-| `CustomerSpawner` | Utility that generates randomised test customers with realistic names and language preferences for simulation/demo purposes. |
+| `MainController` | Root layout coordinator. Implements `OnboardingEventListener` to receive all business events and route them to UI updates. Builds the left sidebar (customer list, filters, action buttons) and right content area (calendar). |
+| `WeekCalendarView` | Custom `BorderPane` that renders a weekly staff calendar with half-hour granularity. Supports drag-and-drop scheduling through a `DragScheduleHandler` callback. Appointment blocks are colour-coded by status. |
+| `AppointmentDetailPopover` | Popup shown when clicking an appointment block. Shows metadata, assigned resources (with inline reassignment), attached documents, and action buttons (Send, Cancel, Remind). |
+| `DocumentListPopover` | Popup listing all documents for a customer, grouped by category. |
+| `DocumentContentDialog` | Modal dialog for viewing the full text content of a document. |
+| `MedicalResultDialog` | Modal for entering medical examination results (specialist area pass/fail, flight eligibility, remarks). |
+| `ScheduleAppointmentDialog` | Modal for manually scheduling an appointment (type selection, staff assignment, time slot picking). |
+| `CustomerSpawner` | Generates randomised test customers with realistic names and language preferences for demo purposes. |
 | `DataSeeder` | Populates the application with initial staff, time slots, resources, and availability windows on startup. |
 
 **Interaction patterns:**
 
-- **Drag-and-drop**: User drags a customer chip from the sidebar onto a calendar time slot → `WeekCalendarView` captures the drop coordinates → resolves to a `(staffId, dateTime)` pair → invokes the `DragScheduleHandler` → `MainController` calls the orchestrator.
-- **Popover lifecycle**: Clicking an appointment block opens `AppointmentDetailPopover`. The popover auto-hides on outside click. While a `ComboBox` inside the popover is open, auto-hide is temporarily disabled to prevent premature dismissal.
-- **Event-driven refresh**: All UI updates are triggered by `OnboardingEvent`s — `MainController.onEvent()` determines which panels need refreshing based on event type and customer ID.
+- **Drag-and-drop**: The user drags a customer chip from the sidebar onto a calendar slot. `WeekCalendarView` resolves the drop coordinates to a `(staffId, dateTime)` pair, invokes the `DragScheduleHandler`, and `MainController` forwards the call to the orchestrator.
+- **Popover lifecycle**: Clicking an appointment block opens `AppointmentDetailPopover`. It auto-hides on outside click, but temporarily disables auto-hide while a `ComboBox` inside the popover is open (otherwise selecting a dropdown option would dismiss the whole popover).
+- **Event-driven refresh**: Every UI update is triggered by an `OnboardingEvent`. `MainController.onEvent()` decides which panels to refresh based on event type and customer ID.
 
 ---
 
 ## Program Workflow
 
-The onboarding process follows a defined pipeline with conditional branching:
+The onboarding process follows a fixed pipeline with conditional branching depending on medical results and customer decisions:
 
-1. **Registration** — Customer is registered, questionnaire sent and analysed by AI services (legal, medical, trainer reports generated).
-2. **Initial Medical** — Scheduled, proposed to customer, simulated. Result determines which specialist areas failed.
-3. **Specialist Consultations** (conditional) — One appointment per failed specialist area (eyes, cardiology, neurology, orthopedics, psychology). Up to 5 may be required.
-4. **Space Training** — Scheduled after all specialists are cleared. Requires shuttle room + VR headset resources.
+1. **Registration** — Customer is registered, a questionnaire is sent and analysed by the AI services (generating legal, medical, and trainer reports).
+2. **Initial Medical** — Scheduled, proposed to the customer, then simulated. The result determines which specialist areas (if any) the customer failed.
+3. **Specialist Consultations** (conditional) — One appointment per failed specialist area (eyes, cardiology, neurology, orthopedics, psychology). Up to 5 can be required.
+4. **Space Training** — Scheduled after all specialists are cleared. Requires a shuttle room and VR headset.
 5. **Final Medical** — Last check before flight approval.
 6. **Approval** — Customer is cleared for spaceflight.
 
 **Deviation paths:**
-- If a customer **refuses an appointment type**, an indemnity agreement is offered. If signed, the refused step is skipped (customer advances to that step's completed stage). If refused, the customer is marked as FAILED.
-- If a customer **refuses only the timeslot**, the appointment is rescheduled without penalty.
-- If an appointment **lacks required resources**, it is cancelled and rolled back to the previous stage for rescheduling.
+- If a customer **refuses an appointment type entirely**, an indemnity agreement is offered. If they sign it, the refused step is skipped and they advance to the next stage. If they refuse to sign, the customer is marked as FAILED.
+- If a customer **only refuses the timeslot**, the appointment is rescheduled without penalty.
+- If an appointment **lacks required resources** at simulation time, it gets cancelled and rolled back to the previous stage for rescheduling.
 
-**Rollback logic**: Each `*_SCHEDULED` stage has a defined `rollbackTo` stage (encoded in the `OnboardingStage` enum), ensuring customers never repeat completed steps unnecessarily.
+**Rollback logic**: Each `*_SCHEDULED` stage defines a `rollbackTo` stage (in the `OnboardingStage` enum), so customers never have to repeat steps they already completed.
 
 ---
 
 ## Entity-Relationship Diagram
 
-This diagram shows the conceptual data model of SpaceMate. Although the current implementation uses in-memory repositories, the entity relationships are modelled as they would appear in a relational database. Each entity corresponds to a domain class in the `model` package; foreign-key relationships are realised either as direct object references or UUID fields.
+Even though the current implementation uses in-memory repositories, we modelled the entity relationships as they would look in a relational database. Each entity maps to a domain class in the `model` package — foreign-key relationships are either direct object references or UUID fields in the code.
 
-> **Notation:** This ERD uses Crow's Foot notation (entities as attribute-bearing boxes, cardinality expressed via line endings) rather than Chen notation (rectangles/diamonds/ovals). Crow's Foot is the standard supported by Mermaid and is widely used in industry for its compactness.
+> **Notation:** Crow's Foot notation (the standard supported by Mermaid). Cardinality is expressed through line endings rather than Chen-style diamonds.
 
 ```mermaid
 erDiagram
@@ -374,8 +374,7 @@ Non-English-speaking customers additionally require a Translation Headphone for 
 
 ### Class Diagram — Architecture Overview
 
-> High-level view of the layered architecture. Shows the dependency flow from UI through orchestration and services down to repositories and the model.
-> Design patterns are annotated: Observer (event-based UI updates), Strategy (staff resolution), and Repository (storage abstraction).
+> High-level view of how the layers connect. Dependencies flow top-to-bottom: UI → Orchestration → Services → Repositories → Model. We annotated the Observer pattern (event-based UI refresh) and Strategy pattern (staff resolution) where they appear.
 
 ```mermaid
 classDiagram
@@ -479,8 +478,7 @@ classDiagram
 
 ### Class Diagram — Data Model (detailed)
 
-> Complete model package. Shows all entities with their fields and public methods, the Staff and Resource inheritance hierarchies, and all enums used to drive business logic.
-> Private fields are shown because they define the domain model structure.
+> Full model package with all fields, public methods, and enum values. We included the Staff and Resource inheritance hierarchies and all the enums that drive business logic (stage transitions, appointment types, specialist areas, etc.).
 
 ```mermaid
 classDiagram
@@ -792,9 +790,8 @@ classDiagram
 
 ### Class Diagram — Service & Repository Layer (detailed)
 
-> Shows all service classes with their public methods, all repository interfaces, mock implementations, and factory interfaces.
-> Dependencies flow downward: services depend on repositories and factories via constructor injection (DIP).
-> InMemory implementations are shown as realizations without repeating method signatures.
+> This diagram shows how the services are wired together. The key thing to notice is the ISP (Interface Segregation Principle) hierarchy for customer communication: three narrow interfaces (`QuestionnaireCommunicationService`, `AppointmentCommunicationService`, `IndemnityCommunicationService`) that are combined into one composite (`CustomerCommunicationService`). Each service only depends on the narrow interface it actually needs.
+> We also included the Strategy interfaces (staff resolution, resource requirements, room mapping) and the mock/simulation implementations.
 
 ```mermaid
 classDiagram
@@ -947,8 +944,7 @@ classDiagram
 
 ### Sequence Diagram — Single Appointment Cycle
 
-> Shows the complete lifecycle of one appointment: scheduling via drag-and-drop, sending the proposal to the customer, collecting the response, and simulating the result.
-> Demonstrates the Observer pattern (event firing to the UI), Dependency Inversion (Orchestrator depends on interfaces), and the separation between business logic and mock implementations.
+> This traces the full lifecycle of one appointment from scheduling through completion. It shows how a drag-and-drop action flows through the orchestrator into the services, how the Observer pattern notifies the UI at each stage, and how the `AppointmentSimulator` interface hides the simulation logic from the orchestrator (Dependency Inversion).
 
 ```mermaid
 sequenceDiagram
@@ -995,8 +991,7 @@ sequenceDiagram
 
 ### Sequence Diagram — Full Onboarding Overview
 
-> Simplified end-to-end view of the complete onboarding pipeline. Each step represents an orchestrated sub-process.
-> Shows branching (specialist consultations are conditional on the initial medical result) and the indemnity agreement path (triggered when an appointment fails).
+> End-to-end view of a complete customer journey from registration through flight approval. We kept the individual steps compact here (the detail is in the single appointment diagram above) and focused on showing the branching logic: specialists are conditional on the initial medical, and the indemnity path can interrupt at any scheduled stage.
 
 ```mermaid
 sequenceDiagram
@@ -1088,9 +1083,7 @@ sequenceDiagram
 
 ### State Diagram — Customer Onboarding Lifecycle
 
-> Models the customer's progression through onboarding stages (the `OnboardingStage` enum).
-> Solid arrows show the happy-path transitions. Dashed arrows show rollback paths when an appointment is refused or fails resource validation.
-> The specialist branch is conditional: customers whose initial medical shows no specialist needs skip directly to Space Training.
+> This models the customer's progression through the `OnboardingStage` enum. The happy path goes straight down; the branching point after `FIRST_MEDICAL_COMPLETED` splits into specialists (if needed) or directly to training. Rollback arrows show where a rescheduled or cancelled appointment sends the customer back to. The indemnity path can rejoin at different points depending on which step was refused — the note explains that the target is always the refused step's `completedStage()`.
 
 ```mermaid
 stateDiagram-v2
