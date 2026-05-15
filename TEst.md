@@ -754,126 +754,137 @@ classDiagram
 
 ```mermaid
 classDiagram
-    direction TB
+    direction LR
 
-    %% --- Communication interfaces (ISP hierarchy) ---
+    %% --- Tier 1: Narrow communication interfaces (ISP) ---
 
-    class QuestionnaireCommunicationService {
-        <<interface>>
-        +sendQuestionnaire(customerId)
+    namespace CommunicationInterfaces {
+        class QuestionnaireCommunicationService {
+            <<interface>>
+            +sendQuestionnaire(customerId)
+        }
+
+        class AppointmentCommunicationService {
+            <<interface>>
+            +sendAppointmentProposal(customerId, appointmentId)
+            +collectAppointmentResponse(customerId, appointmentId)
+            +hasPendingResponse(appointmentId)
+            +sendAppointmentReminder(customerId, appointmentId)
+        }
+
+        class IndemnityCommunicationService {
+            <<interface>>
+            +sendIndemnityAgreement(customerId)
+            +collectIndemnityResponse(customerId)
+        }
+
+        class CustomerCommunicationService {
+            <<interface>>
+        }
+
+        class MockCustomerCommunicationService
     }
-
-    class AppointmentCommunicationService {
-        <<interface>>
-        +sendAppointmentProposal(customerId, appointmentId)
-        +collectAppointmentResponse(customerId, appointmentId)
-        +hasPendingResponse(appointmentId)
-        +sendAppointmentReminder(customerId, appointmentId)
-    }
-
-    class IndemnityCommunicationService {
-        <<interface>>
-        +sendIndemnityAgreement(customerId)
-        +collectIndemnityResponse(customerId)
-    }
-
-    class CustomerCommunicationService {
-        <<interface>>
-    }
-    class MockCustomerCommunicationService
 
     CustomerCommunicationService --|> QuestionnaireCommunicationService
     CustomerCommunicationService --|> AppointmentCommunicationService
     CustomerCommunicationService --|> IndemnityCommunicationService
     MockCustomerCommunicationService ..|> CustomerCommunicationService
 
-    %% --- Other external service interfaces ---
+    %% --- Tier 2: Other external service interfaces ---
 
-    class DocumentAnalysisService {
-        <<interface>>
-        +analyseQuestionnaire(customerId, document)
+    namespace ExternalServices {
+        class DocumentAnalysisService {
+            <<interface>>
+            +analyseQuestionnaire(customerId, document)
+        }
+        class MockDocumentAnalysisService
+
+        class AppointmentReportService {
+            <<interface>>
+            +createInitialMedicalReport(...)
+            +createSpecialistReport(...)
+            +createTrainingReport(...)
+            +createFinalMedicalReport(...)
+        }
+        class MockAppointmentReportService
+
+        class AppointmentSimulator {
+            <<interface>>
+            +simulate(customerId, appointment)
+        }
+        class AppointmentSimulationService
     }
-    class MockDocumentAnalysisService
+
     MockDocumentAnalysisService ..|> DocumentAnalysisService
-
-    class AppointmentReportService {
-        <<interface>>
-        +createInitialMedicalReport(...)
-        +createSpecialistReport(...)
-        +createTrainingReport(...)
-        +createFinalMedicalReport(...)
-    }
-    class MockAppointmentReportService
     MockAppointmentReportService ..|> AppointmentReportService
-
-    class AppointmentSimulator {
-        <<interface>>
-        +simulate(customerId, appointment)
-    }
-    class AppointmentSimulationService
     AppointmentSimulationService ..|> AppointmentSimulator
 
-    %% --- Strategy interfaces ---
+    %% --- Tier 3: Strategy interfaces ---
 
-    class AppointmentTypeStaffResolver {
-        <<interface>>
-        +findQualifiedStaff(type)
+    namespace StrategyInterfaces {
+        class AppointmentTypeStaffResolver {
+            <<interface>>
+            +findQualifiedStaff(type)
+        }
+        class DefaultAppointmentTypeStaffResolver
+
+        class ResourceRequirementResolver {
+            <<interface>>
+            +getRequirements(type)
+        }
+        class DefaultResourceRequirementResolver
+
+        class StaffRoomResolver {
+            <<interface>>
+            +getDefaultRoom(staffId)
+        }
+        class DefaultStaffRoomResolver
     }
-    class DefaultAppointmentTypeStaffResolver
+
     DefaultAppointmentTypeStaffResolver ..|> AppointmentTypeStaffResolver
-
-    class ResourceRequirementResolver {
-        <<interface>>
-        +getRequirements(type)
-    }
-    class DefaultResourceRequirementResolver
     DefaultResourceRequirementResolver ..|> ResourceRequirementResolver
-
-    class StaffRoomResolver {
-        <<interface>>
-        +getDefaultRoom(staffId)
-    }
-    class DefaultStaffRoomResolver
     DefaultStaffRoomResolver ..|> StaffRoomResolver
 
-    %% --- Business services ---
+    %% --- Tier 4: Business services ---
 
-    class RegistrationService {
-        +registerCustomer(...)
-        +sendQuestionnaire(customerId)
-    }
+    namespace BusinessServices {
+        class RegistrationService {
+            +registerCustomer(...)
+            +sendQuestionnaire(customerId)
+        }
 
-    class SchedulingService {
-        +scheduleByDrag(...)
-        +confirmAppointment(appointmentId)
-        +markSent(appointmentId)
-        +cancelAppointment(appointmentId)
-    }
+        class SchedulingService {
+            +scheduleByDrag(...)
+            +confirmAppointment(appointmentId)
+            +markSent(appointmentId)
+            +cancelAppointment(appointmentId)
+        }
 
-    class MedicalService {
-        +recordInitialMedicalResult(...)
-        +recordFinalMedicalResult(...)
-    }
+        class MedicalService {
+            +recordInitialMedicalResult(...)
+            +recordFinalMedicalResult(...)
+        }
 
-    class TrainingService {
-        +completeSpaceTraining(...)
-        +completeSpecialistConsultation(...)
-    }
+        class TrainingService {
+            +completeSpaceTraining(...)
+            +completeSpecialistConsultation(...)
+        }
 
-    class IndemnityService {
-        +sendIndemnityAgreement(customerId)
-        +processIndemnityResponse(customerId, agreementId)
-    }
+        class IndemnityService {
+            +sendIndemnityAgreement(customerId)
+            +processIndemnityResponse(customerId, agreementId)
+        }
 
-    class ResourceAssignmentService {
-        +autoAssignResources(appointment)
-        +assignResource(...)
-        +hasRequiredResources(appointmentId, type)
-    }
+        class ResourceAssignmentService {
+            +autoAssignResources(appointment)
+            +assignResource(...)
+            +hasRequiredResources(appointmentId, type)
+        }
 
-    class RefusalHandler {
-        +refuseTimeslot(customerId, appointmentId)
-        +refuseAppointmentType(customerId, appointmentId)
+        class RefusalHandler {
+            +refuseTimeslot(customerId, appointmentId)
+            +refuseAppointmentType(customerId, appointmentId)
+        }
     }
 
     %% --- Dependencies (who uses what) ---
