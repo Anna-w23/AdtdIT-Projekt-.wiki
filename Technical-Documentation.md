@@ -4,12 +4,6 @@ Welcome to the SpaceMate Technical Documentation.
 This section provides an overview of the system’s technical foundations, including architecture, program structure and supporting diagrams.
 
 ---
-# SpaceMate — Technical Documentation
-
-> Single-operator JavaFX desktop application for managing the onboarding workflow of space tourists.
-> A Process Manager guides each customer through registration, medical examinations, specialist consultations, space training, and final clearance for flight.
-
----
 
 ## Table of Contents
 
