@@ -204,102 +204,116 @@ This diagram shows the conceptual data model of SpaceMate. Although the current 
 erDiagram
 
     Customer {
-        UUID id PK
-        String firstName
-        String lastName
-        String email
-        String preferredLanguage
-        boolean indemnityAgreementSigned
-        OnboardingStage currentStage
-        boolean needsAttention
-        String attentionReason
-        LocalDate takeoffDate
+        uuid id PK
+        varchar first_name
+        varchar last_name
+        varchar email
+        varchar preferred_language
+        boolean indemnity_agreement_signed
+        varchar current_stage
+        boolean needs_attention
+        varchar attention_reason
+        date takeoff_date
     }
 
     Staff {
-        UUID id PK
-        String name
-        StaffRole role
+        uuid id PK
+        varchar name
+        varchar role
     }
 
     TimeSlot {
-        UUID id PK
-        UUID staffId FK
-        LocalDateTime start
-        LocalDateTime end
+        uuid id PK
+        uuid staff_id FK
+        timestamp start_time
+        timestamp end_time
         boolean booked
     }
 
     Appointment {
-        UUID id PK
-        UUID customerId FK
-        UUID staffId FK
-        UUID timeSlotId FK
-        AppointmentType type
-        AppointmentStatus status
-        LocalDateTime scheduledAt
+        uuid id PK
+        uuid customer_id FK
+        uuid staff_id FK
+        uuid time_slot_id FK
+        varchar type
+        varchar status
+        timestamp scheduled_at
     }
 
     MedicalReport {
-        UUID id PK
-        UUID customerId FK
-        UUID appointmentId FK
-        LocalDate issuedOn
-        boolean needsExtendedTraining
-        boolean flightEligible
-        String remarks
+        uuid id PK
+        uuid customer_id FK
+        uuid appointment_id FK
+        date issued_on
+        boolean needs_extended_training
+        boolean flight_eligible
+        text remarks
+    }
+
+    MedicalReportResult {
+        uuid id PK
+        uuid report_id FK
+        varchar specialist_area
+        boolean passed
     }
 
     IndemnityAgreement {
-        UUID id PK
-        UUID customerId FK
-        LocalDate sentOn
+        uuid id PK
+        uuid customer_id FK
+        date sent_on
         boolean signed
-        LocalDate signedOn
+        date signed_on
     }
 
     Document {
-        UUID id PK
-        UUID customerId FK
-        DocumentType type
-        DocumentCategory category
-        DocumentDirection direction
-        LocalDateTime createdAt
-        String content
+        uuid id PK
+        uuid customer_id FK
+        varchar type
+        varchar category
+        varchar direction
+        timestamp created_at
+        text content
+    }
+
+    DocumentMetadata {
+        uuid id PK
+        uuid document_id FK
+        varchar key
+        varchar value
     }
 
     DocumentAttachment {
-        UUID id PK
-        UUID appointmentId FK
-        UUID documentId FK
+        uuid id PK
+        uuid appointment_id FK
+        uuid document_id FK
     }
 
     Resource {
-        UUID id PK
-        String name
-        ResourceCategory category
-        String tag
+        uuid id PK
+        varchar name
+        varchar category
+        varchar tag
     }
 
     ResourceAssignment {
-        UUID id PK
-        UUID appointmentId FK
-        UUID resourceId FK
-        LocalDate date
+        uuid id PK
+        uuid appointment_id FK
+        uuid resource_id FK
+        date assignment_date
     }
 
     ResourceAvailability {
-        UUID id PK
-        UUID resourceId FK
-        LocalDateTime start
-        LocalDateTime end
+        uuid id PK
+        uuid resource_id FK
+        timestamp start_time
+        timestamp end_time
     }
 
     StaffAvailability {
-        UUID id PK
-        UUID staffId FK
-        LocalDateTime start
-        LocalDateTime end
+        uuid id PK
+        uuid staff_id FK
+        timestamp start_time
+        timestamp end_time
     }
 
     Customer ||--o{ Appointment : "has"
@@ -313,9 +327,11 @@ erDiagram
     Appointment ||--o| MedicalReport : "produces"
     Appointment ||--o{ ResourceAssignment : "uses"
     Appointment ||--o{ DocumentAttachment : "has"
+    MedicalReport ||--o{ MedicalReportResult : "contains"
+    Document ||--o{ DocumentMetadata : "has"
+    Document ||--o{ DocumentAttachment : "attached to"
     Resource ||--o{ ResourceAssignment : "assigned via"
     Resource ||--o{ ResourceAvailability : "has"
-    Document ||--o{ DocumentAttachment : "attached to"
 ```
 
 ### Cardinality Key
@@ -326,18 +342,18 @@ erDiagram
 | `\|\|--o\|` | One (mandatory) to zero-or-one |
 | `\|\|--\|\|` | One (mandatory) to exactly one |
 
-### Appointment Types and Durations
+### Appointment Types
 
-| Type | Duration | Specialist? | Required Staff Role |
-|------|----------|-------------|---------------------|
-| Initial Medical | 60 min | No | Any Physician |
-| Eye Specialist | 45 min | Yes | Eye Specialist |
-| Cardiologist | 45 min | Yes | Cardiologist |
-| Neurologist | 45 min | Yes | Neurologist |
-| Orthopedist | 45 min | Yes | Orthopedist |
-| Psychologist Consultation | 60 min | Yes | Psychologist |
-| Space Training | 90 min | No | Space Trainer |
-| Final Medical | 60 min | No | Any Physician |
+| Type | Specialist? | Required Staff Role |
+|------|-------------|---------------------|
+| Initial Medical | No | Any Physician |
+| Eye Specialist | Yes | Eye Specialist |
+| Cardiologist | Yes | Cardiologist |
+| Neurologist | Yes | Neurologist |
+| Orthopedist | Yes | Orthopedist |
+| Psychologist Consultation | Yes | Psychologist |
+| Space Training | No | Space Trainer |
+| Final Medical | No | Any Physician |
 
 ### Resource Requirements by Appointment Type
 
@@ -632,7 +648,6 @@ classDiagram
         PSYCHOLOGIST_CONSULTATION
         SPACE_TRAINING
         FINAL_MEDICAL
-        +Duration getDuration()
         +String displayName()
         +boolean isSpecialist()
         +OnboardingStage scheduledStage()
@@ -882,6 +897,8 @@ classDiagram
     ResourceAssignmentService --> StaffRoomResolver
     IndemnityService --> IndemnityCommunicationService
 ```
+
+The repository layer is shown separately for readability. Each interface defines the persistence contract; InMemory implementations provide HashMap-based storage.
 
 ```mermaid
 classDiagram
