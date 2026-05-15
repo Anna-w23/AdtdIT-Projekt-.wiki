@@ -375,7 +375,7 @@ Non-English-speaking customers additionally require a Translation Headphone for 
 ### Class Diagram — Architecture Overview
 
 > High-level view of the layered architecture. Shows the dependency flow from UI through orchestration and services down to repositories and the model.
-> Design patterns are annotated: Observer (event-based UI updates), Strategy (staff resolution), Factory (object creation), and Repository (storage abstraction).
+> Design patterns are annotated: Observer (event-based UI updates), Strategy (staff resolution), and Repository (storage abstraction).
 
 ```mermaid
 classDiagram
