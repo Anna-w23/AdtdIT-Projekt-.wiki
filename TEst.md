@@ -26,27 +26,22 @@
 
 ## Architecture Overview
 
-The application follows a strict layered architecture with unidirectional dependencies (top → bottom). No lower layer references a higher one.
+The application follows a strict layered architecture with unidirectional dependencies (top → bottom). No lower layer references a higher one. The [System Interactions](#system-interactions) section visualises this with a full component diagram.
 
-```
-SpaceMateApp (composition root — all wiring happens here)
-    └── OnboardingOrchestrator (single entry point for UI)
-            ├── RegistrationService
-            ├── IndemnityService
-            ├── SchedulingService
-            ├── MedicalService
-            ├── TrainingService
-            ├── ResourceAssignmentService
-            ├── AppointmentSimulator (interface)
-            └── CustomerCommunicationService (interface)
-                    └── Repository interfaces
-                            └── InMemory implementations
-```
+**Dependency hierarchy:**
+
+- `SpaceMateApp` (composition root) creates and wires all objects
+  - `OnboardingOrchestrator` (single UI entry point) receives all service dependencies
+    - Services (`SchedulingService`, `MedicalService`, `IndemnityService`, `TrainingService`, `ResourceAssignmentService`, `RegistrationService`, `RefusalHandler`)
+    - External service interfaces used by orchestrator directly (`AppointmentCommunicationService`, `AppointmentSimulator`, `AppointmentReportService`)
+    - External service interfaces used by services (`DocumentAnalysisService` via `RegistrationService`)
+      - Repository interfaces (storage abstraction)
+        - `InMemory*` implementations (HashMap-based)
 
 **Key architectural decisions:**
 
 - **Composition Root**: `SpaceMateApp` is the only class that calls `new` for services. All dependencies are wired here and injected via constructors. This makes the dependency graph explicit and testable.
-- **Interface-based boundaries**: All external concerns (customer communication, document analysis, appointment simulation) are behind interfaces. The `mock/` sub-package provides simulated implementations. Swapping to real implementations (e.g., email service, AI analysis API) requires no changes to business logic.
+- **Interface-based boundaries**: All external concerns (customer communication, document analysis, appointment simulation, appointment reporting) are behind interfaces. The `mock/` sub-package provides simulated implementations. Swapping to real implementations (e.g., email service, AI analysis API) requires no changes to business logic.
 - **Process Manager pattern**: The `OnboardingOrchestrator` acts as a Process Manager — it coordinates the multi-step onboarding workflow without embedding the logic of any single step. Each step is delegated to a dedicated service.
 
 ---
@@ -59,7 +54,7 @@ SpaceMateApp (composition root — all wiring happens here)
 | **Strategy** | `AppointmentTypeStaffResolver` interface | Maps appointment types to qualified staff. The algorithm can be swapped without modifying the scheduling service. |
 | **Repository** | All `*Repository` interfaces | Abstracts storage. `InMemory*` implementations can be replaced with JDBC without touching any service. |
 | **Factory** | `*Factory` interfaces + `Default*Factory` classes | Encapsulates object creation. Only the composition root instantiates factories. |
-| **Template Method** | `AbstractStaff`, `AbstractResource` | Shared base state for polymorphic hierarchies (Staff → Doctor/Specialist/Trainer, Resource → Room/Equipment). |
+| **Inheritance (Layer Supertype)** | `AbstractStaff`, `AbstractResource` | Shared base state for polymorphic hierarchies (Staff → Doctor/Specialist/Trainer, Resource → Room/Equipment). Subclasses inherit common fields; services program against the interface. |
 
 ---
 
@@ -103,9 +98,10 @@ graph TD
     end
 
     subgraph MockServices["External Service Interfaces"]
-        CCS[CustomerCommunicationService]
+        ACS[AppointmentCommunicationService]
         AS[AppointmentSimulator]
         DAS[DocumentAnalysisService]
+        ARS[AppointmentReportService]
     end
 
     subgraph Repositories["Repository Layer"]
@@ -124,17 +120,20 @@ graph TD
     OO -->|"delegates"| TS
     OO -->|"delegates"| RAS
     OO -->|"delegates"| RS
-    OO -->|"delegates"| CCS
+    OO -->|"delegates"| ACS
     OO -->|"delegates"| AS
+    OO -->|"delegates"| ARS
 
+    RS -->|"uses"| DAS
     SS --> RI
     MS --> RI
     IS --> RI
     TS --> RI
     RAS --> RI
     RS --> RI
-    CCS --> RI
+    ACS --> RI
     DAS --> RI
+    ARS --> RI
 
     RI --> IM
 ```
@@ -142,11 +141,12 @@ graph TD
 **Data flow for a typical user action (e.g., scheduling an appointment by drag-and-drop):**
 
 1. `WeekCalendarView` detects drop → calls `DragScheduleHandler` callback on `MainController`
-2. `MainController` calls `OnboardingOrchestrator.scheduleAppointmentByDrag(customerId, staffId, dateTime)`
+2. `MainController` calls `OnboardingOrchestrator.scheduleAppointmentByDrag(customerId, staffId, start, end, type)`
 3. `OnboardingOrchestrator` delegates to `SchedulingService.scheduleByDrag()` → finds matching time slot, creates appointment
-4. `OnboardingOrchestrator` delegates to `ResourceAssignmentService.autoAssignResources()` → assigns rooms/equipment
-5. `OnboardingOrchestrator` fires `OnboardingEvent(APPOINTMENT_SUGGESTED, customerId)`
-6. `MainController.onEvent()` receives the event → refreshes calendar and customer list
+4. `OnboardingOrchestrator` fires `OnboardingEvent(APPOINTMENT_SUGGESTED, customer)`
+5. `MainController.onEvent()` receives the event → refreshes calendar and customer list
+
+Resources are auto-assigned later when the customer **confirms** the appointment (not at scheduling time).
 
 **Event types** drive all UI refresh decisions — the UI never polls for changes.
 
@@ -188,7 +188,7 @@ The onboarding process follows a defined pipeline with conditional branching:
 6. **Approval** — Customer is cleared for spaceflight.
 
 **Deviation paths:**
-- If a customer **refuses an appointment type**, an indemnity agreement is offered. If signed, the customer re-enters the pipeline. If refused, the customer is marked as FAILED.
+- If a customer **refuses an appointment type**, an indemnity agreement is offered. If signed, the refused step is skipped (customer advances to that step's completed stage). If refused, the customer is marked as FAILED.
 - If a customer **refuses only the timeslot**, the appointment is rescheduled without penalty.
 - If an appointment **lacks required resources**, it is cancelled and rolled back to the previous stage for rescheduling.
 
@@ -411,7 +411,7 @@ classDiagram
         class AppointmentSimulator {
             <<interface>>
         }
-        class CustomerCommunicationService {
+        class AppointmentCommunicationService {
             <<interface>>
         }
         class AppointmentTypeStaffResolver {
@@ -452,7 +452,7 @@ classDiagram
     OnboardingOrchestrator --> IndemnityService
     OnboardingOrchestrator --> ResourceAssignmentService
     OnboardingOrchestrator --> AppointmentSimulator
-    OnboardingOrchestrator --> CustomerCommunicationService
+    OnboardingOrchestrator --> AppointmentCommunicationService
 
     SchedulingService --> AppointmentTypeStaffResolver : Strategy pattern
     SchedulingService --> AppointmentRepository
@@ -645,6 +645,7 @@ classDiagram
     class AppointmentStatus {
         <<enumeration>>
         SUGGESTED
+        SENT
         CONFIRMED
         COMPLETED
         CANCELLED
@@ -751,17 +752,34 @@ classDiagram
 classDiagram
     direction TB
 
-    class CustomerCommunicationService {
+    class QuestionnaireCommunicationService {
         <<interface>>
         +CustomerResponse sendQuestionnaire(UUID)
+    }
+
+    class AppointmentCommunicationService {
+        <<interface>>
         +void sendAppointmentProposal(UUID, UUID)
         +CustomerResponse collectAppointmentResponse(UUID, UUID)
         +boolean hasPendingResponse(UUID)
         +void sendAppointmentReminder(UUID, UUID)
+    }
+
+    class IndemnityCommunicationService {
+        <<interface>>
         +CustomerResponse sendIndemnityAgreement(UUID)
         +CustomerResponse collectIndemnityResponse(UUID)
     }
+
+    class CustomerCommunicationService {
+        <<interface>>
+    }
     class MockCustomerCommunicationService
+
+    CustomerCommunicationService --|> QuestionnaireCommunicationService
+    CustomerCommunicationService --|> AppointmentCommunicationService
+    CustomerCommunicationService --|> IndemnityCommunicationService
+    MockCustomerCommunicationService ..|> CustomerCommunicationService
 
     class DocumentAnalysisService {
         <<interface>>
@@ -815,6 +833,7 @@ classDiagram
         +Appointment scheduleAppointment(UUID, UUID, UUID, AppointmentType)
         +Appointment scheduleByDrag(UUID, UUID, LocalDateTime, LocalDateTime, AppointmentType)
         +void confirmAppointment(UUID)
+        +void markSent(UUID)
         +void cancelAppointment(UUID)
         +List~Appointment~ getAppointmentsForCustomer(UUID)
     }
@@ -844,10 +863,11 @@ classDiagram
     }
 
     class RefusalHandler {
+        +RefusalResult refuseTimeslot(UUID, UUID)
+        +RefusalResult refuseAppointmentType(UUID, UUID)
         +OnboardingStage rollbackStage(OnboardingStage)$
     }
 
-    MockCustomerCommunicationService ..|> CustomerCommunicationService
     MockDocumentAnalysisService ..|> DocumentAnalysisService
     MockAppointmentReportService ..|> AppointmentReportService
     AppointmentSimulationService ..|> AppointmentSimulator
@@ -855,12 +875,12 @@ classDiagram
     DefaultResourceRequirementResolver ..|> ResourceRequirementResolver
     DefaultStaffRoomResolver ..|> StaffRoomResolver
 
-    RegistrationService --> CustomerCommunicationService
+    RegistrationService --> QuestionnaireCommunicationService
     RegistrationService --> DocumentAnalysisService
     SchedulingService --> AppointmentTypeStaffResolver
     ResourceAssignmentService --> ResourceRequirementResolver
     ResourceAssignmentService --> StaffRoomResolver
-    IndemnityService --> CustomerCommunicationService
+    IndemnityService --> IndemnityCommunicationService
 ```
 
 ```mermaid
@@ -959,30 +979,31 @@ sequenceDiagram
     participant Orc as OnboardingOrchestrator
     participant Sched as SchedulingService
     participant Res as ResourceAssignmentService
-    participant Comm as CustomerCommunicationService
+    participant Comm as AppointmentCommunicationService
     participant Sim as AppointmentSimulator
 
     Note over UI,Sim: 1. Schedule appointment (drag & drop)
     UI->>Orc: scheduleAppointmentByDrag(customerId, staffId, start, end, type)
     Orc->>Sched: scheduleByDrag(customerId, staffId, start, end, type)
     Sched-->>Orc: Appointment
-    Orc->>Res: autoAssignResources(appointment)
     Orc-->>UI: fire(APPOINTMENT_SUGGESTED, customer)
 
     Note over UI,Sim: 2. Send proposal to customer
     UI->>Orc: sendProposalToCustomer(customerId, appointmentId)
     Orc->>Sched: markSent(appointmentId)
     Orc->>Comm: sendAppointmentProposal(customerId, appointmentId)
-    Orc-->>UI: fire(APPOINTMENT_CONFIRMED, customer)
+    Orc-->>UI: fire(APPOINTMENT_SENT, customer)
 
     Note over UI,Sim: 3. Collect customer response (async)
     UI->>Orc: collectPendingResponses()
+    Orc->>Orc: findByStatus(SENT)
     Orc->>Comm: hasPendingResponse(appointmentId)
     Comm-->>Orc: true
     Orc->>Comm: collectAppointmentResponse(customerId, appointmentId)
     Comm-->>Orc: CustomerResponse(ACCEPTED)
     Orc->>Sched: confirmAppointment(appointmentId)
-    Orc-->>UI: fire(APPOINTMENT_COMPLETED, customer)
+    Orc->>Res: autoAssignResources(appointment)
+    Orc-->>UI: fire(APPOINTMENT_CONFIRMED, customer)
 
     Note over UI,Sim: 4. Simulate appointment result
     UI->>Orc: simulateResult(customerId, appointmentId)
@@ -1005,7 +1026,7 @@ sequenceDiagram
     participant PM as Process Manager
     participant Orc as OnboardingOrchestrator
     participant Reg as RegistrationService
-    participant Comm as CustomerCommunicationService
+    participant Comm as CommunicationServices
     participant Sched as SchedulingService
     participant Med as MedicalService
     participant Train as TrainingService
@@ -1093,7 +1114,7 @@ stateDiagram-v2
 
     APPOINTMENT_REFUSED --> INDEMNITY_PENDING : offer indemnity
     INDEMNITY_PENDING --> INDEMNITY_SIGNED : customer signs
-    INDEMNITY_SIGNED --> QUESTIONNAIRE_COMPLETED : re-enter pipeline
+    INDEMNITY_SIGNED --> FIRST_MEDICAL_COMPLETED : skip refused step (completedStage)
 
     INDEMNITY_PENDING --> FAILED : customer refuses indemnity
 
@@ -1118,6 +1139,8 @@ stateDiagram-v2
     note right of APPOINTMENT_REFUSED
         Triggered when customer
         refuses appointment type
-        entirely (not just timeslot)
+        entirely (not just timeslot).
+        Indemnity signed = step is
+        skipped via completedStage()
     end note
 ```
