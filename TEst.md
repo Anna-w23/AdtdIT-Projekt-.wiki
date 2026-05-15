@@ -472,6 +472,7 @@ classDiagram
     CustomerRepository --> Customer
     AppointmentRepository --> Appointment
     StaffRepository --> Staff
+    MedicalService --> MedicalReport : creates
 ```
 
 ---
