@@ -1011,7 +1011,7 @@ sequenceDiagram
     Orc->>Res: autoAssignResources(appointment)
     Orc-->>UI: fire(APPOINTMENT_CONFIRMED, customer)
 
-    Note over UI,Sim: 4. Simulate appointment result
+    Note over UI,Sim: 4. Process appointment outcome (triggered by SimulationAdvancer on clock tick)
     UI->>Orc: processAppointmentOutcome(customerId, appointmentId)
     Orc->>Res: hasRequiredResources(appointmentId, appointment)
     Res-->>Orc: true
@@ -1034,8 +1034,7 @@ sequenceDiagram
     participant Reg as RegistrationService
     participant Comm as CommunicationServices
     participant Sched as SchedulingService
-    participant Med as MedicalService
-    participant Train as TrainingService
+    participant Sim as AppointmentSimulator
     participant Indem as IndemnityService
 
     Note over PM,Indem: Registration Phase
@@ -1048,45 +1047,68 @@ sequenceDiagram
 
     Note over PM,Indem: Initial Medical
     PM->>Orc: scheduleAppointmentByDrag(..., INITIAL_MEDICAL)
-    Orc-->>PM: Appointment
+    Orc->>Sched: scheduleByDrag(...)
+    Sched-->>Orc: Appointment
     PM->>Orc: sendProposalToCustomer(...)
+    Orc->>Sched: markSent(appointmentId)
+    Orc->>Comm: sendAppointmentProposal(...)
+    Note right of Orc: Time passes — SimulationAdvancer triggers
+    Orc->>Comm: collectAppointmentResponse(...)
+    Comm-->>Orc: CustomerResponse(ACCEPTED)
+    Orc->>Sched: confirmAppointment(appointmentId)
     PM->>Orc: processAppointmentOutcome(...)
-    Orc->>Med: recordInitialMedicalResult(...)
-    Med-->>Orc: MedicalReport
+    Orc->>Sim: simulate(customerId, appointment)
+    Sim-->>Orc: SimulationResult
 
     alt Specialists required
         Note over PM,Indem: Specialist Consultations (1..5)
         loop For each failed SpecialistArea
             PM->>Orc: scheduleAppointmentByDrag(..., specialistType)
-            Orc-->>PM: Appointment
+            Orc->>Sched: scheduleByDrag(...)
+            Sched-->>Orc: Appointment
             PM->>Orc: sendProposalToCustomer(...)
+            Orc->>Comm: sendAppointmentProposal(...)
+            Orc->>Comm: collectAppointmentResponse(...)
+            Comm-->>Orc: CustomerResponse(ACCEPTED)
             PM->>Orc: processAppointmentOutcome(...)
-            Orc->>Train: completeSpecialistConsultation(...)
+            Orc->>Sim: simulate(customerId, appointment)
+            Sim-->>Orc: SimulationResult
         end
     end
 
     Note over PM,Indem: Space Training
     PM->>Orc: scheduleAppointmentByDrag(..., SPACE_TRAINING)
-    Orc-->>PM: Appointment
+    Orc->>Sched: scheduleByDrag(...)
+    Sched-->>Orc: Appointment
     PM->>Orc: sendProposalToCustomer(...)
+    Orc->>Comm: sendAppointmentProposal(...)
+    Orc->>Comm: collectAppointmentResponse(...)
+    Comm-->>Orc: CustomerResponse(ACCEPTED)
     PM->>Orc: processAppointmentOutcome(...)
-    Orc->>Train: completeSpaceTraining(...)
+    Orc->>Sim: simulate(customerId, appointment)
+    Sim-->>Orc: SimulationResult
 
     Note over PM,Indem: Final Medical
     PM->>Orc: scheduleAppointmentByDrag(..., FINAL_MEDICAL)
-    Orc-->>PM: Appointment
+    Orc->>Sched: scheduleByDrag(...)
+    Sched-->>Orc: Appointment
     PM->>Orc: sendProposalToCustomer(...)
+    Orc->>Comm: sendAppointmentProposal(...)
+    Orc->>Comm: collectAppointmentResponse(...)
+    Comm-->>Orc: CustomerResponse(ACCEPTED)
     PM->>Orc: processAppointmentOutcome(...)
-    Orc->>Med: recordFinalMedicalResult(...)
-    Med-->>Orc: MedicalReport
+    Orc->>Sim: simulate(customerId, appointment)
+    Sim-->>Orc: SimulationResult(flightEligible=true)
 
     alt Appointment failed at any point
         Note over PM,Indem: Indemnity Path
         PM->>Orc: offerIndemnityAgreement(customerId)
         Orc->>Indem: sendIndemnityAgreement(customerId)
+        Indem->>Comm: sendIndemnityAgreement(customerId)
         Indem-->>Orc: agreementId
-        PM->>Orc: processIndemnityResponse(...)
         Orc->>Indem: processIndemnityResponse(customerId, agreementId)
+        Indem->>Comm: collectIndemnityResponse(customerId)
+        Comm-->>Indem: CustomerResponse
         Indem-->>Orc: CustomerResponse
     end
 ```
@@ -1106,21 +1128,21 @@ stateDiagram-v2
     REGISTERED --> QUESTIONNAIRE_SENT : sendQuestionnaire()
     QUESTIONNAIRE_SENT --> QUESTIONNAIRE_COMPLETED : questionnaire returned
 
-    QUESTIONNAIRE_COMPLETED --> FIRST_MEDICAL_SCHEDULED : schedule initial medical
+    QUESTIONNAIRE_COMPLETED --> FIRST_MEDICAL_SCHEDULED : customer confirms appointment
 
     FIRST_MEDICAL_SCHEDULED --> FIRST_MEDICAL_COMPLETED : simulation passed
 
-    FIRST_MEDICAL_COMPLETED --> SPECIALIST_SCHEDULED : specialists required
-    FIRST_MEDICAL_COMPLETED --> SPACE_TRAINING_SCHEDULED : no specialists needed
+    FIRST_MEDICAL_COMPLETED --> SPECIALIST_SCHEDULED : customer confirms specialist
+    FIRST_MEDICAL_COMPLETED --> SPACE_TRAINING_SCHEDULED : customer confirms training (no specialists needed)
 
     SPECIALIST_SCHEDULED --> SPECIALIST_COMPLETED : all specialists done
-    SPECIALIST_COMPLETED --> SPACE_TRAINING_SCHEDULED : schedule training
+    SPECIALIST_COMPLETED --> SPACE_TRAINING_SCHEDULED : customer confirms training
 
     SPACE_TRAINING_SCHEDULED --> SPACE_TRAINING_COMPLETED : training passed
-    SPACE_TRAINING_COMPLETED --> FINAL_MEDICAL_SCHEDULED : schedule final
+    SPACE_TRAINING_COMPLETED --> FINAL_MEDICAL_SCHEDULED : customer confirms final
 
     FINAL_MEDICAL_SCHEDULED --> FINAL_MEDICAL_COMPLETED : final passed
-    FINAL_MEDICAL_COMPLETED --> APPROVED : customer approved
+    FINAL_MEDICAL_COMPLETED --> APPROVED : flight eligible
 
     %% Failure and refusal paths
     FIRST_MEDICAL_SCHEDULED --> APPOINTMENT_REFUSED : customer refuses
