@@ -37,7 +37,7 @@ To understand the full preparation flow, we recommend exploring the diagrams in 
 | [Final Medical](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/11_Final%20Medical.pdf) | Reviews all medical results and decides on flight readiness. | 
 | [Indemnity Agreement](https://github.com/Anna-w23/AdtdIT-Projekt-/blob/main/Documents/12_Indemnety%20Agreement.pdf) | Handles the liability agreement when customers decline  or fail required appointments | 
 
-A complete collection of all modeled processes can be found in our Signavio workspace:
+For better viewing and navigation, a complete collection of all modeled processes can be found in our Signavio workspace:
 
 **Shared Documents → IBAIT24_G2**
 
