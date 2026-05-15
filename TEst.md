@@ -406,13 +406,16 @@ classDiagram
         }
     }
 
-    namespace service {
+    namespace services {
         class RegistrationService
         class SchedulingService
         class MedicalService
-        class TrainingService
         class IndemnityService
+        class TrainingService
         class ResourceAssignmentService
+    }
+
+    namespace interfaces {
         class AppointmentSimulator {
             <<interface>>
         }
@@ -448,23 +451,23 @@ classDiagram
     MainController ..|> OnboardingEventListener : implements
     MainController --> OnboardingOrchestrator : delegates to
     MainController o-- WeekCalendarView
+    OnboardingOrchestrator ..> OnboardingEventListener : notifies (Observer)
 
-    OnboardingOrchestrator --> OnboardingEventListener : notifies (Observer)
     OnboardingOrchestrator --> RegistrationService
     OnboardingOrchestrator --> SchedulingService
     OnboardingOrchestrator --> MedicalService
-    OnboardingOrchestrator --> TrainingService
     OnboardingOrchestrator --> IndemnityService
+    OnboardingOrchestrator --> TrainingService
     OnboardingOrchestrator --> ResourceAssignmentService
     OnboardingOrchestrator --> AppointmentSimulator
     OnboardingOrchestrator --> AppointmentCommunicationService
 
-    SchedulingService --> AppointmentTypeStaffResolver : Strategy pattern
+    SchedulingService --> AppointmentTypeStaffResolver : Strategy
     SchedulingService --> AppointmentRepository
     SchedulingService --> CustomerRepository
-    MedicalService --> CustomerRepository
+    SchedulingService --> StaffRepository
     MedicalService --> AppointmentRepository
-    ResourceAssignmentService --> CustomerRepository
+    ResourceAssignmentService --> StaffRepository
 ```
 
 ---
