@@ -200,6 +200,8 @@ The onboarding process follows a defined pipeline with conditional branching:
 
 This diagram shows the conceptual data model of SpaceMate. Although the current implementation uses in-memory repositories, the entity relationships are modelled as they would appear in a relational database. Each entity corresponds to a domain class in the `model` package; foreign-key relationships are realised either as direct object references or UUID fields.
 
+> **Notation:** This ERD uses Crow's Foot notation (entities as attribute-bearing boxes, cardinality expressed via line endings) rather than Chen notation (rectangles/diamonds/ovals). Crow's Foot is the standard supported by Mermaid and is widely used in industry for its compactness.
+
 ```mermaid
 erDiagram
 
@@ -367,19 +369,6 @@ Non-English-speaking customers additionally require a Translation Headphone for 
 ---
 
 ## UML Diagrams
-
-### Notation
-
-| Symbol | Meaning |
-|--------|---------|
-| `◄──` | Dependency: uses |
-| `◄..` | Realisation: implements interface |
-| `◄\|──` | Inheritance: extends class |
-| `o--` | Aggregation: holds reference |
-| `--` | Association |
-| `+` | public |
-| `#` | protected |
-| `-` | private |
 
 ---
 
@@ -1131,7 +1120,10 @@ stateDiagram-v2
 
     APPOINTMENT_REFUSED --> INDEMNITY_PENDING : offer indemnity
     INDEMNITY_PENDING --> INDEMNITY_SIGNED : customer signs
-    INDEMNITY_SIGNED --> FIRST_MEDICAL_COMPLETED : skip refused step (completedStage)
+    INDEMNITY_SIGNED --> FIRST_MEDICAL_COMPLETED : skipped initial medical
+    INDEMNITY_SIGNED --> SPECIALIST_COMPLETED : skipped specialist
+    INDEMNITY_SIGNED --> SPACE_TRAINING_COMPLETED : skipped training
+    INDEMNITY_SIGNED --> APPROVED : skipped final medical
 
     INDEMNITY_PENDING --> FAILED : customer refuses indemnity
 
@@ -1144,7 +1136,6 @@ stateDiagram-v2
     %% Terminal states
     APPROVED --> [*]
     FAILED --> [*]
-    REJECTED --> [*]
 
     note right of SPECIALIST_SCHEDULED
         Up to 5 specialists may be
@@ -1153,11 +1144,10 @@ stateDiagram-v2
         neuro, ortho, psych)
     end note
 
-    note right of APPOINTMENT_REFUSED
-        Triggered when customer
-        refuses appointment type
-        entirely (not just timeslot).
-        Indemnity signed = step is
-        skipped via completedStage()
+    note right of INDEMNITY_SIGNED
+        Target state depends on which
+        step was refused. Customer
+        advances to that step's
+        completedStage().
     end note
 ```
