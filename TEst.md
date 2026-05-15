@@ -468,6 +468,11 @@ classDiagram
     SchedulingService --> StaffRepository
     MedicalService --> AppointmentRepository
     ResourceAssignmentService --> StaffRepository
+
+    CustomerRepository --> Customer
+    AppointmentRepository --> Appointment
+    StaffRepository --> Staff
+    MedicalService --> MedicalReport
 ```
 
 ---
